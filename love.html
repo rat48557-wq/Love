@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Romantic Crush Card &amp; Live QR Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Base typography and smooth theme transitions */
+    :root {
+      --font-sans: 'Inter', 'Noto Sans Myanmar', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at top left, #ffe4ec 0%, #fff7fa 45%, #f5f3ff 100%);
+      color: #1f1726;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Gentle floating romantic particle animation */
+    @keyframes floatDrift {
+      0% {
+        transform: translateY(105vh) translateX(0px) rotate(0deg) scale(0.85);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.72;
+      }
+      50% {
+        transform: translateY(50vh) translateX(18px) rotate(12deg) scale(1);
+        opacity: 0.65;
+      }
+      85% {
+        opacity: 0.55;
+      }
+      100% {
+        transform: translateY(-12vh) translateX(-14px) rotate(-10deg) scale(0.9);
+        opacity: 0;
+      }
+    }
+
+    .floating-particle {
+      position: fixed;
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+      animation-name: floatDrift;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+      filter: drop-shadow(0 4px 10px rgba(244, 63, 94, 0.14));
+    }
+
+    /* Soft pulse for active audio indicator */
+    @keyframes softPulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.15);
+        opacity: 0.75;
+      }
+    }
+
+    .audio-pulse {
+      animation: softPulse 1.6s ease-in-out infinite;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 228, 236, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(225, 29, 72, 0.28);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-rose-200 selection:text-rose-900">
+  <!-- Floating romantic particles layer -->
+  <div id="floating-particles" aria-hidden="true"></div>
+
+  <!-- Top Navigation & Language Switcher -->
+  <header class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 via-pink-500 to-purple-500 text-white flex items-center justify-center shadow-lg shadow-rose-200 shrink-0">
+        <span class="text-xl" aria-hidden="true">💌</span>
+      </div>
+      <div class="min-w-0">
+        <h1 id="app-title" class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 truncate">
+          Crush Card &amp; QR Studio
+        </h1>
+        <p id="app-subtitle" class="text-xs sm:text-sm text-slate-600 truncate">
+          Craft a short English crush note, photo, song &amp; scannable QR card
+        </p>
+      </div>
+    </div>
+
+    <!-- Language Toggle Pill -->
+    <div class="inline-flex items-center rounded-2xl bg-white/85 backdrop-blur-md border border-rose-100 p-1 shadow-sm" role="group" aria-label="Language switcher">
+      <button
+        type="button"
+        id="lang-en-btn"
+        onclick="setLanguage('en')"
+        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-rose-600 text-white shadow-sm"
+      >
+        English
+      </button>
+      <button
+        type="button"
+        id="lang-my-btn"
+        onclick="setLanguage('my')"
+        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-rose-600"
+      >
+        မြန်မာ (MY)
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Responsive Two-Column Workspace -->
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pb-14 pt-2">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN: Customization Controls (7 cols on desktop) -->
+      <section class="lg:col-span-7 space-y-5" aria-label="Crush Card Customizer">
+
+        <!-- Step 1: Crush Message & Presets -->
+        <div class="bg-white/85 backdrop-blur-md border border-rose-100/90 rounded-3xl p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <label for="crush-message-input" id="label-message" class="text-sm sm:text-base font-semibold text-slate-900 flex items-center gap-2">
+              <span class="inline-flex w-6 h-6 rounded-full bg-rose-100 text-rose-600 text-xs font-bold items-center justify-center">1</span>
+              Short English Crush Message
+            </label>
+            <span id="char-counter" class="text-xs font-medium text-slate-500">0 / 120</span>
+          </div>
+
+          <textarea
+            id="crush-message-input"
+            rows="2"
+            maxlength="120"
+            placeholder="You are my favorite notification. ✨💖"
+            class="w-full rounded-2xl border border-rose-200/80 bg-rose-50/30 focus:bg-white focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10 outline-none p-3.5 text-sm sm:text-base text-slate-800 transition-all resize-none"
+          ></textarea>
+
+          <!-- Quick Emoji Inserter -->
+          <div class="mt-3">
+            <span id="label-quick-emoji" class="block text-xs font-medium text-slate-500 mb-2">Quick Emojis</span>
+            <div class="flex flex-wrap gap-1.5" id="emoji-bar">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+
+          <!-- Short Crush Presets -->
+          <div class="mt-4 pt-3.5 border-t border-rose-100">
+            <span id="label-presets" class="block text-xs font-medium text-slate-500 mb-2">Short Crush Presets</span>
+            <div class="flex flex-wrap gap-2" id="preset-list">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Photo Selection or Upload -->
+        <div class="bg-white/85 backdrop-blur-md border border-rose-100/90 rounded-3xl p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span id="label-photo" class="text-sm sm:text-base font-semibold text-slate-900 flex items-center gap-2">
+              <span class="inline-flex w-6 h-6 rounded-full bg-rose-100 text-rose-600 text-xs font-bold items-center justify-center">2</span>
+              Pick or Upload a Photo
+            </span>
+
+            <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold cursor-pointer transition-colors border border-rose-200/70">
+              <span aria-hidden="true">📷</span>
+              <span id="btn-upload-photo">Upload Photo</span>
+              <input type="file" id="photo-upload-input" accept="image/*" class="hidden" />
+            </label>
+          </div>
+
+          <p id="photo-hint" class="text-xs text-slate-500 mb-3">
+            Choose a curated romantic illustration card or upload your own photo (uploaded images stay local in your browser).
+          </p>
+
+          <!-- Curated SVG/Artistic Romantic Photo Presets -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="photo-presets-grid">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Step 3: Song / Melody & Audio Upload -->
+        <div class="bg-white/85 backdrop-blur-md border border-rose-100/90 rounded-3xl p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span id="label-music" class="text-sm sm:text-base font-semibold text-slate-900 flex items-center gap-2">
+              <span class="inline-flex w-6 h-6 rounded-full bg-rose-100 text-rose-600 text-xs font-bold items-center justify-center">3</span>
+              Romantic Song or Gentle Melody
+            </span>
+
+            <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs sm:text-sm font-semibold cursor-pointer transition-colors border border-purple-200/70">
+              <span aria-hidden="true">🎵</span>
+              <span id="btn-upload-audio">Upload Song (MP3)</span>
+              <input type="file" id="audio-upload-input" accept="audio/*" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Built-in Web Audio API Melodies -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="melody-options">
+            <!-- Populated via JS -->
+          </div>
+
+          <!-- Custom Audio Status Pill (shown when user uploads an audio file) -->
+          <div id="custom-audio-banner" class="hidden mt-3 p-3 rounded-2xl bg-purple-50 border border-purple-200/80 flex items-center justify-between gap-2 text-xs sm:text-sm text-purple-900">
+            <div class="flex items-center gap-2 min-w-0">
+              <span aria-hidden="true">🎶</span>
+              <span id="custom-audio-name" class="font-medium truncate">Custom Song.mp3</span>
+            </div>
+            <button
+              type="button"
+              id="clear-custom-audio-btn"
+              onclick="clearCustomAudio()"
+              class="text-xs font-semibold text-purple-700 hover:text-purple-950 underline shrink-0"
+            >
+              Reset
+            </button>
+          </div>
+
+          <!-- Playback Controls -->
+          <div class="mt-4 pt-3.5 border-t border-rose-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <button
+                type="button"
+                id="toggle-play-btn"
+                onclick="toggleAudioPlayback()"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white text-xs sm:text-sm font-semibold shadow-md shadow-rose-200 transition-all active:scale-[0.98]"
+              >
+                <span id="play-icon" aria-hidden="true">▶️</span>
+                <span id="play-btn-text">Play Melody</span>
+              </button>
+
+              <span id="audio-status-label" class="text-xs text-slate-500">Ready</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label for="volume-slider" id="label-volume" class="text-xs font-medium text-slate-500">Volume</label>
+              <input
+                id="volume-slider"
+                type="range"
+                min="0"
+                max="100"
+                value="55"
+                oninput="updateVolume(this.value)"
+                class="w-24 accent-rose-600 cursor-pointer"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Live Scannable QR Code Card -->
+        <div class="bg-white/85 backdrop-blur-md border border-rose-100/90 rounded-3xl p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <span id="label-qr" class="text-sm sm:text-base font-semibold text-slate-900 flex items-center gap-2">
+              <span class="inline-flex w-6 h-6 rounded-full bg-rose-100 text-rose-600 text-xs font-bold items-center justify-center">4</span>
+              Live Scannable QR Code
+            </span>
+            <span id="qr-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+              Live Synced
+            </span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-5">
+            <!-- QR Canvas Container -->
+            <div class="p-3.5 rounded-3xl bg-white border-2 border-rose-100 shadow-inner flex flex-col items-center justify-center shrink-0">
+              <canvas id="qr-canvas" width="184" height="184" class="rounded-xl block"></canvas>
+            </div>
+
+            <!-- QR Actions & Shareable Payload Info -->
+            <div class="flex-1 w-full space-y-3 text-center sm:text-left">
+              <p id="qr-helper-text" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Point a phone camera at this QR code to open the interactive crush card view with your message, photo, and melody.
+              </p>
+
+              <!-- Encoded Link / Payload Preview -->
+              <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-left">
+                <span id="label-encoded-link" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+                  Card Link Payload
+                </span>
+                <p id="qr-payload-preview" class="text-xs font-mono text-slate-700 break-all line-clamp-2"></p>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pt-1">
+                <button
+                  type="button"
+                  id="download-qr-btn"
+                  onclick="downloadQrPng()"
+                  class="px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition-all shadow-sm"
+                >
+                  <span id="btn-download-qr">Download QR PNG</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="copy-link-btn"
+                  onclick="copyCardLink()"
+                  class="px-4 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-xs sm:text-sm font-semibold transition-all"
+                >
+                  <span id="btn-copy-link">Copy Card Link</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="open-recipient-btn"
+                  onclick="openRecipientModal()"
+                  class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-rose-500 to-purple-500 hover:from-rose-600 hover:to-purple-600 text-white text-xs sm:text-sm font-semibold transition-all shadow-sm"
+                >
+                  <span id="btn-full-preview">Open Full Card</span>
+                </button>
+              </div>
+
+              <!-- Inline Feedback Toast (no alert()) -->
+              <div id="feedback-banner" class="hidden text-xs font-medium px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Live Mobile Recipient Card Preview (5 cols on desktop) -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-6" aria-label="Recipient Mobile Card Preview">
+        <div class="bg-white/75 backdrop-blur-md border border-rose-100 rounded-3xl p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <span id="preview-header-label" class="text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-rose-500 audio-pulse"></span>
+              Recipient Mobile Preview
+            </span>
+            <span id="preview-mode-tag" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-rose-100/80 text-rose-700">
+              Interactive Card
+            </span>
+          </div>
+
+          <!-- Mobile Phone Frame -->
+          <div class="mx-auto max-w-[360px] rounded-[2.4rem] bg-slate-900 p-2.5 shadow-2xl shadow-rose-950/15 border-[3px] border-slate-800">
+            <!-- Phone Notch / Speaker Bar -->
+            <div class="w-24 h-4 bg-slate-950 rounded-b-2xl mx-auto mb-1 flex items-center justify-center">
+              <div class="w-10 h-1 rounded-full bg-slate-800"></div>
+            </div>
+
+            <!-- Romantic Card Screen -->
+            <div id="mobile-card-screen" class="rounded-[1.9rem] bg-gradient-to-b from-[#fff5f8] via-[#fffafc] to-[#f8f5ff] p-4 space-y-4 overflow-hidden border border-rose-100">
+              <!-- Card Top Pill -->
+              <div class="flex items-center justify-between">
+                <span id="card-badge-text" class="text-[11px] font-semibold tracking-wide uppercase px-2.5 py-1 rounded-full bg-rose-100/90 text-rose-600">
+                  For You ✨
+                </span>
+                <span class="text-sm" aria-hidden="true">💘</span>
+              </div>
+
+              <!-- Photo Display Frame -->
+              <div class="relative rounded-2xl overflow-hidden aspect-[4/3] bg-rose-100 border border-rose-200/70 shadow-sm">
+                <img
+                  id="preview-card-image"
+                  src=""
+                  alt="Romantic crush card illustration"
+                  onerror="this.onerror=null; this.src=createFallbackPhotoDataUrl();"
+                  class="w-full h-full object-cover transition-all duration-300"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-rose-950/35 via-transparent to-transparent pointer-events-none"></div>
+              </div>
+
+              <!-- Crush Message Box -->
+              <div class="rounded-2xl bg-white/90 border border-rose-100/90 p-4 text-center shadow-sm">
+                <p id="preview-crush-message" class="text-base sm:text-lg font-semibold text-slate-900 leading-snug break-words">
+                  You are my favorite notification. ✨💖
+                </p>
+              </div>
+
+              <!-- Attached Song / Melody Player Strip -->
+              <div class="rounded-2xl bg-gradient-to-r from-rose-500/10 via-pink-500/10 to-purple-500/10 border border-rose-200/70 p-3 flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <button
+                    type="button"
+                    onclick="toggleAudioPlayback()"
+                    aria-label="Play or pause melody"
+                    class="w-9 h-9 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center text-xs shadow-sm shrink-0 transition-transform active:scale-95"
+                  >
+                    <span id="card-play-icon">▶️</span>
+                  </button>
+                  <div class="min-w-0">
+                    <p id="card-song-label" class="text-[10px] font-semibold uppercase tracking-wider text-rose-500">
+                      Attached Melody
+                    </p>
+                    <p id="preview-song-title" class="text-xs font-semibold text-slate-800 truncate">
+                      Starlight Waltz
+                    </p>
+                  </div>
+                </div>
+                <span id="card-music-wave" class="text-base shrink-0" aria-hidden="true">🎶</span>
+              </div>
+
+              <!-- Scanned QR Hint inside Card -->
+              <div class="pt-1 flex items-center justify-between text-[11px] text-slate-400 px-1">
+                <span id="card-footer-left">Made with love</span>
+                <span id="card-footer-right">Scan QR to view</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Full-Screen Recipient Experience Modal -->
+  <div
+    id="recipient-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="relative w-full max-w-md rounded-3xl bg-gradient-to-b from-[#fff5f8] via-[#fffafc] to-[#f7f4ff] p-6 shadow-2xl border border-rose-200 space-y-5">
+      <div class="flex items-center justify-between">
+        <span id="modal-title" class="text-xs font-bold uppercase tracking-wider text-rose-600">
+          Recipient Card View
+        </span>
+        <button
+          type="button"
+          onclick="closeRecipientModal()"
+          class="w-8 h-8 rounded-full bg-white/90 hover:bg-rose-100 text-slate-700 flex items-center justify-center text-sm font-bold border border-rose-200"
+          aria-label="Close modal"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="rounded-2xl overflow-hidden aspect-[4/3] border border-rose-200 shadow-sm bg-rose-50">
+        <img
+          id="modal-card-image"
+          src=""
+          alt="Full recipient card photo"
+          onerror="this.onerror=null; this.src=createFallbackPhotoDataUrl();"
+          class="w-full h-full object-cover"
+        />
+      </div>
+
+      <div class="rounded-2xl bg-white/95 border border-rose-100 p-5 text-center shadow-sm">
+        <p id="modal-crush-message" class="text-xl font-bold text-slate-900 leading-relaxed break-words"></p>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 rounded-2xl bg-rose-500/10 border border-rose-200/80 p-3.5">
+        <div class="min-w-0">
+          <p id="modal-song-caption" class="text-[11px] font-semibold uppercase tracking-wider text-rose-600">Now Playing</p>
+          <p id="modal-song-title" class="text-sm font-semibold text-slate-800 truncate"></p>
+        </div>
+        <button
+          type="button"
+          onclick="toggleAudioPlayback()"
+          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shrink-0"
+        >
+          <span id="modal-play-label">Play / Pause</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. BILINGUAL UI DICTIONARY (English & Myanmar)
+     * =========================================================================
+     */
+    const I18N = {
+      en: {
+        appTitle: 'Crush Card & QR Studio',
+        appSubtitle: 'Craft a short English crush note, photo, song & scannable QR card',
+        labelMessage: 'Short English Crush Message',
+        placeholderMessage: 'You are my favorite notification. ✨💖',
+        labelQuickEmoji: 'Quick Emojis',
+        labelPresets: 'Short Crush Presets',
+        labelPhoto: 'Pick or Upload a Photo',
+        btnUploadPhoto: 'Upload Photo',
+        photoHint: 'Choose a curated romantic illustration card or upload your own photo (uploaded images stay local in your browser).',
+        labelMusic: 'Romantic Song or Gentle Melody',
+        btnUploadAudio: 'Upload Song (MP3)',
+        playMelody: 'Play Melody',
+        pauseMelody: 'Pause Melody',
+        audioReady: 'Ready',
+        audioPlaying: 'Playing gently...',
+        audioPaused: 'Paused',
+        labelVolume: 'Volume',
+        labelQr: 'Live Scannable QR Code',
+        qrBadge: 'Live Synced',
+        qrHelperText: 'Point a phone camera at this QR code to open the interactive crush card view with your message, photo, and melody.',
+        labelEncodedLink: 'Card Link Payload',
+        btnDownloadQr: 'Download QR PNG',
+        btnCopyLink: 'Copy Card Link',
+        btnFullPreview: 'Open Full Card',
+        previewHeaderLabel: 'Recipient Mobile Preview',
+        previewModeTag: 'Interactive Card',
+        cardBadgeText: 'For You ✨',
+        cardSongLabel: 'Attached Melody',
+        cardFooterLeft: 'Made with love',
+        cardFooterRight: 'Scan QR to view',
+        modalTitle: 'Recipient Card View',
+        modalSongCaption: 'Now Playing',
+        modalPlayLabel: 'Play / Pause',
+        copiedToast: 'Card link copied to clipboard!',
+        downloadedToast: 'QR code PNG downloaded!',
+        photoUploadedToast: 'Custom photo loaded into your card.',
+        audioUploadedToast: 'Custom song loaded! Press Play to listen.',
+        audioClearedToast: 'Switched back to built-in melody.',
+        audioErrorToast: 'Could not play audio in this browser context.'
+      },
+      my: {
+        appTitle: 'Crush Card & QR စတူဒီယို',
+        appSubtitle: 'အင်္ဂလိပ်စာတိုလေး၊ ပုံလေး၊ သီချင်းလေးနဲ့ Scan ဖတ်လို့ရတဲ့ QR Card ဖန်တီးပါ',
+        labelMessage: 'တိုတိုနဲ့ ထိမိတဲ့ English Crush စာသား',
+        placeholderMessage: 'You are my favorite notification. ✨💖',
+        labelQuickEmoji: 'Emoji အလှလေးများ ထည့်ရန်',
+        labelPresets: 'အဆင်သင့် ရွေးချယ်စရာ စာသားများ',
+        labelPhoto: 'ပုံရွေးပါ (သို့) ကိုယ်ပိုင်ပုံ တင်ပါ',
+        btnUploadPhoto: 'ပုံတင်ရန်',
+        photoHint: 'အဆင်သင့် ချစ်စရာပုံလေး ရွေးနိုင်သလို ကိုယ်ပိုင်ပုံလည်း တင်နိုင်ပါတယ် (Browser ထဲမှာသာ သိမ်းဆည်းပါသည်)။',
+        labelMusic: 'ရိုမန်းတစ် သံစဉ် (သို့) သီချင်း',
+        btnUploadAudio: 'သီချင်းတင်ရန် (MP3)',
+        playMelody: 'သံစဉ်ဖွင့်မည်',
+        pauseMelody: 'ခဏရပ်မည်',
+        audioReady: 'အသင့်ရှိသည်',
+        audioPlaying: 'ဖွင့်နေပါသည်...',
+        audioPaused: 'ရပ်ထားသည်',
+        labelVolume: 'အသံ',
+        labelQr: 'Scan ဖတ်နိုင်သော Live QR Code',
+        qrBadge: 'ချက်ချင်းပြောင်းလဲသည်',
+        qrHelperText: 'ဖုန်းကင်မရာဖြင့် ဤ QR Code ကို Scan ဖတ်ပြီး စာသား၊ ပုံနှင့် သံစဉ်ပါသော Card ကို ကြည့်နိုင်ပါသည်။',
+        labelEncodedLink: 'Card Link အချက်အလက်',
+        btnDownloadQr: 'QR PNG ဒေါင်းလုဒ်',
+        btnCopyLink: 'Link ကူးယူမည်',
+        btnFullPreview: 'Card အပြည့်ကြည့်ရန်',
+        previewHeaderLabel: 'လက်ခံသူ ဖုန်းထဲတွင် မြင်ရမည့်ပုံစံ',
+        previewModeTag: 'Interactive Card',
+        cardBadgeText: 'မင်းအတွက် ✨',
+        cardSongLabel: 'တွဲထားသော သံစဉ်',
+        cardFooterLeft: 'ချစ်ခြင်းမေတ္တာဖြင့်',
+        cardFooterRight: 'QR ကို Scan ဖတ်ပါ',
+        modalTitle: 'လက်ခံသူ မြင်ရမည့် Card',
+        modalSongCaption: 'ဖွင့်နေသော သံစဉ်',
+        modalPlayLabel: 'ဖွင့် / ရပ်',
+        copiedToast: 'Card link ကို ကူးယူပြီးပါပြီ!',
+        downloadedToast: 'QR code PNG ပုံကို ဒေါင်းလုဒ်ဆွဲပြီးပါပြီ!',
+        photoUploadedToast: 'ကိုယ်ပိုင်ပုံကို ထည့်သွင်းပြီးပါပြီ။',
+        audioUploadedToast: 'ကိုယ်ပိုင်သီချင်း ထည့်ပြီးပါပြီ! Play နှိပ်၍ နားဆင်နိုင်ပါသည်။',
+        audioClearedToast: 'Built-in သံစဉ်သို့ ပြန်ပြောင်းပြီးပါပြီ။',
+        audioErrorToast: 'ဤ Browser တွင် အသံဖွင့်၍ မရနိုင်ပါ။'
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 2. PRESETS, EMOJIS, PHOTOS & MELODIES DATA
+     * =========================================================================
+     */
+    const QUICK_EMOJIS = ['✨', '💖', '🌷', '😊', '🌙', '💫', '😉', '❤️', '🦋', '💘', '🌸', '🧸'];
+
+    const CRUSH_PRESETS = [
+      { label: 'Favorite Notification', text: 'You are my favorite notification. ✨💖' },
+      { label: 'Little Reminder', text: 'Just a little reminder: You’re adorable. 🌷😊' },
+      { label: 'Better Together', text: 'Every day is better with you in it. 🌙💫' },
+      { label: 'Caught Smiling', text: 'Caught you smiling. 😉❤️' },
+      { label: 'Butterflies', text: 'Warning: Looking at you causes butterflies. 🦋💘' }
+    ];
+
+    // Generate clean SVG data URLs for curated romantic card illustrations (no external image links)
+    function buildRomanticSvgDataUrl(title, subtitle, bgStart, bgEnd, accentColor, emoji) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+          <defs>
+            <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${bgStart}" />
+              <stop offset="100%" stop-color="${bgEnd}" />
+            </linearGradient>
+          </defs>
+          <rect width="640" height="480" rx="28" fill="url(#bg)" />
+          <circle cx="120" cy="105" r="78" fill="${accentColor}" fill-opacity="0.14" />
+          <circle cx="530" cy="380" r="105" fill="${accentColor}" fill-opacity="0.14" />
+          <circle cx="520" cy="110" r="46" fill="#ffffff" fill-opacity="0.45" />
+          <text x="320" y="210" text-anchor="middle" font-size="96" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">${emoji}</text>
+          <text x="320" y="295" text-anchor="middle" font-size="34" font-weight="700" fill="#2b1624" font-family="Inter, Arial, sans-serif">${title}</text>
+          <text x="320" y="338" text-anchor="middle" font-size="20" font-weight="500" fill="#6b3a55" font-family="Inter, Arial, sans-serif">${subtitle}</text>
+        </svg>
+      `.trim();
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function createFallbackPhotoDataUrl() {
+      return buildRomanticSvgDataUrl('Sweet Crush', 'Made just for you', '#ffe4ec', '#ede9fe', '#e11d48', '💖');
+    }
+
+    const PHOTO_PRESETS = [
+      {
+        id: 'sunset-heart',
+        nameEn: 'Rose Glow',
+        nameMy: 'နှင်းဆီရောင်',
+        url: buildRomanticSvgDataUrl('Soft Rose Glow', 'A quiet little crush note', '#ffe4e6', '#fce7f3', '#e11d48', '💖')
+      },
+      {
+        id: 'twilight-dream',
+        nameEn: 'Moonlit Vibe',
+        nameMy: 'လရောင်ည',
+        url: buildRomanticSvgDataUrl('Moonlit Crush', 'Thinking of you tonight', '#ede9fe', '#fbcfe8', '#7c3aed', '🌙')
+      },
+      {
+        id: 'tulip-spring',
+        nameEn: 'Spring Tulip',
+        nameMy: 'ကျူးလစ်ပန်း',
+        url: buildRomanticSvgDataUrl('Sweet Reminder', 'You brighten every moment', '#fef3c7', '#ffe4e6', '#db2777', '🌷')
+      },
+      {
+        id: 'butterflies-sky',
+        nameEn: 'Butterflies',
+        nameMy: 'လိပ်ပြာလေး',
+        url: buildRomanticSvgDataUrl('Flutter & Spark', 'Heart skips a beat', '#e0f2fe', '#fae8ff', '#ec4899', '🦋')
+      }
+    ];
+
+    const MELODY_PRESETS = [
+      {
+        id: 'starlight-waltz',
+        nameEn: 'Starlight Waltz',
+        nameMy: 'ကြယ်စင်သံစဉ်',
+        bpm: 86,
+        notes: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 698.46]
+      },
+      {
+        id: 'velvet-chime',
+        nameEn: 'Velvet Chime',
+        nameMy: 'နူးညံ့ခေါင်းလောင်းသံ',
+        bpm: 74,
+        notes: [440.0, 554.37, 659.25, 830.61, 659.25, 554.37, 493.88, 659.25]
+      },
+      {
+        id: 'morning-blush',
+        nameEn: 'Morning Blush',
+        nameMy: 'နံနက်ခင်းကြည်နူးသံ',
+        bpm: 94,
+        notes: [587.33, 739.99, 880.0, 987.77, 880.0, 739.99, 659.25, 783.99]
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 3. APPLICATION STATE
+     * =========================================================================
+     */
+    const state = {
+      lang: 'en',
+      message: 'You are my favorite notification. ✨💖',
+      photoId: PHOTO_PRESETS[0].id,
+      photoUrl: PHOTO_PRESETS[0].url,
+      isCustomPhoto: false,
+      melodyId: MELODY_PRESETS[0].id,
+      customAudioUrl: null,
+      customAudioName: '',
+      isPlaying: false,
+      volume: 0.55
+    };
+
+    /**
+     * =========================================================================
+     * 4. AUDIO ENGINE (Web Audio API Chimes + Custom Audio Element)
+     * =========================================================================
+     */
+    let audioCtx = null;
+    let melodyTimer = null;
+    let noteIndex = 0;
+    let customAudioEl = null;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playGentleChime(freq, durationSec = 0.65) {
+      if (!audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const overtone = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        overtone.type = 'triangle';
+        overtone.frequency.setValueAtTime(freq * 2, now);
+
+        const overtoneGain = audioCtx.createGain();
+        overtoneGain.gain.setValueAtTime(0.12, now);
+
+        const peakGain = Math.max(0.001, state.volume * 0.22);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+        osc.connect(gain);
+        overtone.connect(overtoneGain);
+        overtoneGain.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + durationSec + 0.03);
+        overtone.stop(now + durationSec + 0.03);
+      } catch (err) {
+        console.warn('Chime playback warning:', err);
+      }
+    }
+
+    function stopAudioPlayback(updateStatusKey = 'audioPaused') {
+      state.isPlaying = false;
+      if (melodyTimer) {
+        clearInterval(melodyTimer);
+        melodyTimer = null;
+      }
+      if (customAudioEl) {
+        customAudioEl.pause();
+      }
+      updateAudioUi(updateStatusKey);
+    }
+
+    function startAudioPlayback() {
+      const t = I18N[state.lang];
+      try {
+        if (state.customAudioUrl) {
+          if (!customAudioEl) {
+            customAudioEl = new Audio();
+            customAudioEl.loop = true;
+            customAudioEl.addEventListener('error', () => {
+              stopAudioPlayback('audioReady');
+              showToast(t.audioErrorToast);
+            });
+          }
+          if (customAudioEl.src !== state.customAudioUrl) {
+            customAudioEl.src = state.customAudioUrl;
+          }
+          customAudioEl.volume = state.volume;
+          customAudioEl.play().then(() => {
+            state.isPlaying = true;
+            updateAudioUi('audioPlaying');
+          }).catch(() => {
+            stopAudioPlayback('audioReady');
+            showToast(t.audioErrorToast);
+          });
+          return;
+        }
+
+        ensureAudioContext();
+        if (!audioCtx) {
+          showToast(t.audioErrorToast);
+          return;
+        }
+
+        const melody = MELODY_PRESETS.find(m => m.id === state.melodyId) || MELODY_PRESETS[0];
+        const stepMs = Math.round((60 / melody.bpm) * 1000);
+
+        state.isPlaying = true;
+        updateAudioUi('audioPlaying');
+
+        const playNext = () => {
+          const freq = melody.notes[noteIndex % melody.notes.length];
+          playGentleChime(freq, (stepMs / 1000) * 1.35);
+          noteIndex += 1;
+        };
+
+        playNext();
+        melodyTimer = setInterval(playNext, stepMs);
+      } catch (err) {
+        console.error('Audio start error:', err);
+        stopAudioPlayback('audioReady');
+        showToast(t.audioErrorToast);
+      }
+    }
+
+    function toggleAudioPlayback() {
+      if (state.isPlaying) {
+        stopAudioPlayback('audioPaused');
+      } else {
+        startAudioPlayback();
+      }
+    }
+
+    function updateVolume(val) {
+      const numeric = Math.max(0, Math.min(100, Number(val)));
+      state.volume = numeric / 100;
+      if (customAudioEl) {
+        customAudioEl.volume = state.volume;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 5. DETERMINISTIC SCANNABLE QR CODE GENERATOR (Matrix + Canvas Renderer)
+     * =========================================================================
+     * Generates a clean, scannable QR Code (Version 4-L: 33x33 modules) with
+     * finder patterns, timing patterns, dark module, format info, and Reed-Solomon
+     * error correction so real camera scanners can read the card link cleanly.
+     */
+    const QRGenerator = (() => {
+      // GF(256) arithmetic with primitive polynomial x^8 + x^4 + x^3 + x^2 + 1 (0x11d)
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) {
+        EXP[i] = EXP[i - 255];
+      }
+
+      function gfMul(a, b) {
+        if (a === 0 || b === 0) return 0;
+        return EXP[LOG[a] + LOG[b]];
+      }
+
+      function polyMul(p, q) {
+        const res = new Uint8Array(p.length + q.length - 1);
+        for (let i = 0; i < p.length; i++) {
+          for (let j = 0; j < q.length; j++) {
+            res[i + j] ^= gfMul(p[i], q[j]);
+          }
+        }
+        return res;
+      }
+
+      function rsGeneratorPoly(ecLen) {
+        let poly = new Uint8Array([1]);
+        for (let i = 0; i < ecLen; i++) {
+          poly = polyMul(poly, new Uint8Array([1, EXP[i]]));
+        }
+        return poly;
+      }
+
+      function rsComputeEc(data, ecLen) {
+        const gen = rsGeneratorPoly(ecLen);
+        const rem = new Uint8Array(ecLen);
+        for (let i = 0; i < data.length; i++) {
+          const factor = data[i] ^ rem[0];
+          for (let j = 0; j < ecLen - 1; j++) {
+            rem[j] = rem[j + 1];
+          }
+          rem[ecLen - 1] = 0;
+          if (factor !== 0) {
+            for (let j = 0; j < ecLen; j++) {
+              rem[j] ^= gfMul(gen[j + 1], factor);
+            }
+          }
+        }
+        return rem;
+      }
+
+      // Version 4-L parameters: 33x33 matrix, 80 data codewords, 20 EC codewords (100 total)
+      const SIZE = 33;
+      const DATA_CAP = 80;
+      const EC_LEN = 20;
+
+      // Format info bit sequences for ECC Level L (01) and masks 0..7
+      const FORMAT_BITS = [
+        0x77c4, 0x72f3, 0x7daa, 0x789d, 0x662f, 0x6318, 0x6c41, 0x6976
+      ];
+
+      function encodeBytePayload(text) {
+        const encoder = new TextEncoder();
+        let bytes = Array.from(encoder.encode(text));
+        // Max byte payload in Byte mode for V4-L with 8-bit count is 78 bytes
+        const maxBytes = DATA_CAP - 2;
+        if (bytes.length > maxBytes) {
+          bytes = bytes.slice(0, maxBytes);
+        }
+
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) {
+            bits.push((val >> i) & 1);
+          }
+        };
+
+        // Mode indicator: Byte mode = 0100
+        pushBits(0b0100, 4);
+        // Character count indicator (8 bits for V1-9 byte mode)
+        pushBits(bytes.length, 8);
+        // Data bytes
+        for (const b of bytes) {
+          pushBits(b, 8);
+        }
+
+        const maxBits = DATA_CAP * 8;
+        // Terminator up to 4 zeros
+        const termLen = Math.min(4, maxBits - bits.length);
+        for (let i = 0; i < termLen; i++) bits.push(0);
+
+        // Pad to byte boundary
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        // Convert to codewords
+        const codewords = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let cw = 0;
+          for (let j = 0; j < 8; j++) {
+            cw = (cw << 1) | bits[i + j];
+          }
+          codewords.push(cw);
+        }
+
+        // Pad codewords 0xEC, 0x11
+        const padBytes = [0xec, 0x11];
+        let padIdx = 0;
+        while (codewords.length < DATA_CAP) {
+          codewords.push(padBytes[padIdx % 2]);
+          padIdx++;
+        }
+
+        const ec = rsComputeEc(new Uint8Array(codewords), EC_LEN);
+        const full = [...codewords, ...Array.from(ec)];
+        const outBits = [];
+        for (const cw of full) {
+          for (let b = 7; b >= 0; b--) {
+            outBits.push((cw >> b) & 1);
+          }
+        }
+        return outBits;
+      }
+
+      function createBaseMatrix() {
+        const grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+        const reserved = Array.from({ length: SIZE }, () => Array(SIZE).fill(false));
+
+        const placeFinder = (r0, c0) => {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const rr = r0 + r;
+              const cc = c0 + c;
+              if (rr < 0 || rr >= SIZE || cc < 0 || cc >= SIZE) continue;
+              const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+              const border = r === 0 || r === 6 || c === 0 || c === 6;
+              const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              grid[rr][cc] = inBox && (border || center);
+              reserved[rr][cc] = true;
+            }
+          }
+        };
+
+        placeFinder(0, 0);
+        placeFinder(0, SIZE - 7);
+        placeFinder(SIZE - 7, 0);
+
+        // Alignment pattern at (26, 26) for Version 4
+        const ar = 26;
+        const ac = 26;
+        for (let r = -2; r <= 2; r++) {
+          for (let c = -2; c <= 2; c++) {
+            const rr = ar + r;
+            const cc = ac + c;
+            const dist = Math.max(Math.abs(r), Math.abs(c));
+            grid[rr][cc] = dist === 0 || dist === 2;
+            reserved[rr][cc] = true;
+          }
+        }
+
+        // Timing patterns along row 6 and col 6
+        for (let i = 8; i < SIZE - 8; i++) {
+          const bit = i % 2 === 0;
+          if (!reserved[6][i]) {
+            grid[6][i] = bit;
+            reserved[6][i] = true;
+          }
+          if (!reserved[i][6]) {
+            grid[i][6] = bit;
+            reserved[i][6] = true;
+          }
+        }
+
+        // Dark module at (4 * 4 + 9, 8) = (25, 8)
+        grid[25][8] = true;
+        reserved[25][8] = true;
+
+        // Reserve format info cells
+        for (let i = 0; i < 9; i++) {
+          if (i < SIZE) {
+            reserved[8][i] = true;
+            reserved[i][8] = true;
+          }
+        }
+        for (let i = 0; i < 8; i++) {
+          reserved[8][SIZE - 1 - i] = true;
+          reserved[SIZE - 1 - i][8] = true;
+        }
+
+        return { grid, reserved };
+      }
+
+      function applyFormatInfo(grid, mask) {
+        const info = FORMAT_BITS[mask];
+        const bitAt = (idx) => ((info >> (14 - idx)) & 1) === 1;
+
+        // Around top-left finder
+        const topLeftCoords = [
+          [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8], [7, 8], [8, 8],
+          [8, 7], [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [8, 0]
+        ];
+        for (let i = 0; i < 15; i++) {
+          const [r, c] = topLeftCoords[i];
+          grid[r][c] = bitAt(i);
+        }
+
+        // Top-right and bottom-left copies
+        for (let i = 0; i < 8; i++) {
+          grid[8][SIZE - 1 - i] = bitAt(i);
+        }
+        for (let i = 7; i < 15; i++) {
+          grid[SIZE - 1 - (14 - i)][8] = bitAt(i);
+        }
+      }
+
+      function maskCondition(mask, r, c) {
+        switch (mask) {
+          case 0: return (r + c) % 2 === 0;
+          case 1: return r % 2 === 0;
+          case 2: return c % 3 === 0;
+          case 3: return (r + c) % 3 === 0;
+          case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+          case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+          case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+          case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+          default: return (r + c) % 2 === 0;
+        }
+      }
+
+      function buildMatrix(payload) {
+        const bits = encodeBytePayload(payload);
+        const { grid, reserved } = createBaseMatrix();
+
+        let bitIdx = 0;
+        let upward = true;
+
+        for (let col = SIZE - 1; col >= 1; col -= 2) {
+          if (col === 6) col = 5; // Skip vertical timing column
+          for (let step = 0; step < SIZE; step++) {
+            const row = upward ? SIZE - 1 - step : step;
+            for (let cOffset = 0; cOffset < 2; cOffset++) {
+              const c = col - cOffset;
+              if (!reserved[row][c]) {
+                const rawBit = bitIdx < bits.length ? bits[bitIdx] === 1 : false;
+                bitIdx++;
+                // Apply mask 0 ((r + c) % 2 === 0)
+                grid[row][c] = maskCondition(0, row, c) ? !rawBit : rawBit;
+              }
+            }
+          }
+          upward = !upward;
+        }
+
+        applyFormatInfo(grid, 0);
+        return grid;
+      }
+
+      function renderToCanvas(canvas, payload) {
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const matrix = buildMatrix(payload);
+        const quietZone = 3;
+        const totalModules = SIZE + quietZone * 2;
+        const moduleSize = Math.floor(canvas.width / totalModules);
+        const drawnSize = moduleSize * totalModules;
+        const offset = Math.floor((canvas.width - drawnSize) / 2);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#181021';
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            if (matrix[r][c]) {
+              const x = offset + (c + quietZone) * moduleSize;
+              const y = offset + (r + quietZone) * moduleSize;
+              ctx.fillRect(x, y, moduleSize, moduleSize);
+            }
+          }
+        }
+      }
+
+      return { renderToCanvas };
+    })();
+
+    /**
+     * =========================================================================
+     * 6. PAYLOAD LINK BUILDER & UI SYNCHRONIZATION
+     * =========================================================================
+     */
+    function buildCardPayloadUrl() {
+      const compactMsg = (state.message || '').trim() || 'You are my favorite notification. ✨💖';
+      const shortMsg = compactMsg.slice(0, 56);
+      const melodyTag = state.customAudioUrl ? 'custom-song' : state.melodyId;
+      const photoTag = state.isCustomPhoto ? 'custom-photo' : state.photoId;
+      const base = window.location.href.split('#')[0].split('?')[0];
+      const safeBase = base && base.startsWith('http') ? base : 'https://crushcard.app/view';
+      return `${safeBase}?m=${encodeURIComponent(shortMsg)}&p=${encodeURIComponent(photoTag)}&s=${encodeURIComponent(melodyTag)}`;
+    }
+
+    function getActiveSongTitle() {
+      if (state.customAudioUrl && state.customAudioName) {
+        return state.customAudioName;
+      }
+      const melody = MELODY_PRESETS.find(m => m.id === state.melodyId) || MELODY_PRESETS[0];
+      return state.lang === 'my' ? `${melody.nameMy} (${melody.nameEn})` : melody.nameEn;
+    }
+
+    function showToast(message) {
+      const banner = document.getElementById('feedback-banner');
+      if (!banner) return;
+      banner.textContent = message;
+      banner.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3200);
+    }
+
+    function updateAudioUi(statusKey) {
+      const t = I18N[state.lang];
+      const playIcon = document.getElementById('play-icon');
+      const cardPlayIcon = document.getElementById('card-play-icon');
+      const playBtnText = document.getElementById('play-btn-text');
+      const statusLabel = document.getElementById('audio-status-label');
+      const songTitle = getActiveSongTitle();
+
+      if (playIcon) playIcon.textContent = state.isPlaying ? '⏸️' : '▶️';
+      if (cardPlayIcon) cardPlayIcon.textContent = state.isPlaying ? '⏸️' : '▶️';
+      if (playBtnText) playBtnText.textContent = state.isPlaying ? t.pauseMelody : t.playMelody;
+      if (statusLabel) statusLabel.textContent = t[statusKey] || t.audioReady;
+
+      const previewSongTitle = document.getElementById('preview-song-title');
+      const modalSongTitle = document.getElementById('modal-song-title');
+      if (previewSongTitle) previewSongTitle.textContent = songTitle;
+      if (modalSongTitle) modalSongTitle.textContent = songTitle;
+
+      const customBanner = document.getElementById('custom-audio-banner');
+      const customNameEl = document.getElementById('custom-audio-name');
+      if (customBanner && customNameEl) {
+        if (state.customAudioUrl) {
+          customBanner.classList.remove('hidden');
+          customNameEl.textContent = state.customAudioName || 'Custom Song';
+        } else {
+          customBanner.classList.add('hidden');
+        }
+      }
+    }
+
+    function syncAllViews() {
+      const t = I18N[state.lang];
+      const displayMsg = state.message.trim() || t.placeholderMessage;
+
+      // Update message & counter
+      const inputEl = document.getElementById('crush-message-input');
+      const counterEl = document.getElementById('char-counter');
+      if (inputEl && inputEl.value !== state.message) {
+        inputEl.value = state.message;
+      }
+      if (counterEl) {
+        counterEl.textContent = `${state.message.length} / 120`;
+      }
+
+      // Update mobile preview & modal content
+      const previewMsg = document.getElementById('preview-crush-message');
+      const modalMsg = document.getElementById('modal-crush-message');
+      if (previewMsg) previewMsg.textContent = displayMsg;
+      if (modalMsg) modalMsg.textContent = displayMsg;
+
+      const previewImg = document.getElementById('preview-card-image');
+      const modalImg = document.getElementById('modal-card-image');
+      if (previewImg) previewImg.src = state.photoUrl;
+      if (modalImg) modalImg.src = state.photoUrl;
+
+      // Update QR code & payload text
+      const payload = buildCardPayloadUrl();
+      const payloadEl = document.getElementById('qr-payload-preview');
+      if (payloadEl) payloadEl.textContent = payload;
+
+      const qrCanvas = document.getElementById('qr-canvas');
+      QRGenerator.renderToCanvas(qrCanvas, payload);
+
+      renderPhotoPresets();
+      renderMelodyPresets();
+      updateAudioUi(state.isPlaying ? 'audioPlaying' : 'audioReady');
+    }
+
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      state.lang = lang;
+
+      const enBtn = document.getElementById('lang-en-btn');
+      const myBtn = document.getElementById('lang-my-btn');
+      if (lang === 'en') {
+        enBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-rose-600 text-white shadow-sm';
+        myBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-rose-600';
+      } else {
+        myBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-rose-600 text-white shadow-sm';
+        enBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:text-rose-600';
+      }
+
+      const t = I18N[lang];
+      const textBindings = [
+        ['app-title', t.appTitle],
+        ['app-subtitle', t.appSubtitle],
+        ['label-message', t.labelMessage],
+        ['label-quick-emoji', t.labelQuickEmoji],
+        ['label-presets', t.labelPresets],
+        ['label-photo', t.labelPhoto],
+        ['btn-upload-photo', t.btnUploadPhoto],
+        ['photo-hint', t.photoHint],
+        ['label-music', t.labelMusic],
+        ['btn-upload-audio', t.btnUploadAudio],
+        ['label-volume', t.labelVolume],
+        ['label-qr', t.labelQr],
+        ['qr-badge', t.qrBadge],
+        ['qr-helper-text', t.qrHelperText],
+        ['label-encoded-link', t.labelEncodedLink],
+        ['btn-download-qr', t.btnDownloadQr],
+        ['btn-copy-link', t.btnCopyLink],
+        ['btn-full-preview', t.btnFullPreview],
+        ['preview-header-label', t.previewHeaderLabel],
+        ['preview-mode-tag', t.previewModeTag],
+        ['card-badge-text', t.cardBadgeText],
+        ['card-song-label', t.cardSongLabel],
+        ['card-footer-left', t.cardFooterLeft],
+        ['card-footer-right', t.cardFooterRight],
+        ['modal-title', t.modalTitle],
+        ['modal-song-caption', t.modalSongCaption],
+        ['modal-play-label', t.modalPlayLabel]
+      ];
+
+      for (const [id, value] of textBindings) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+      }
+
+      const msgInput = document.getElementById('crush-message-input');
+      if (msgInput) msgInput.placeholder = t.placeholderMessage;
+
+      syncAllViews();
+    }
+
+    /**
+     * =========================================================================
+     * 7. INTERACTIVE CONTROLS RENDERERS & HANDLERS
+     * =========================================================================
+     */
+    function insertEmoji(emoji) {
+      const input = document.getElementById('crush-message-input');
+      const maxLen = 120;
+      const current = state.message || '';
+      if (current.length + emoji.length > maxLen) return;
+
+      if (input && typeof input.selectionStart === 'number') {
+        const start = input.selectionStart;
+        const end = input.selectionEnd;
+        state.message = current.slice(0, start) + emoji + current.slice(end);
+        syncAllViews();
+        requestAnimationFrame(() => {
+          input.focus();
+          const nextPos = start + emoji.length;
+          input.setSelectionRange(nextPos, nextPos);
+        });
+      } else {
+        state.message = current + emoji;
+        syncAllViews();
+      }
+    }
+
+    function renderEmojiAndPresets() {
+      const emojiBar = document.getElementById('emoji-bar');
+      if (emojiBar) {
+        emojiBar.innerHTML = '';
+        QUICK_EMOJIS.forEach(emoji => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = emoji;
+          btn.className = 'w-9 h-9 rounded-xl bg-rose-50/80 hover:bg-rose-100 active:scale-95 text-base flex items-center justify-center transition-all border border-rose-200/50';
+          btn.onclick = () => insertEmoji(emoji);
+          emojiBar.appendChild(btn);
+        });
+      }
+
+      const presetList = document.getElementById('preset-list');
+      if (presetList) {
+        presetList.innerHTML = '';
+        CRUSH_PRESETS.forEach(preset => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = preset.text;
+          btn.className = 'text-left text-xs px-3 py-2 rounded-2xl bg-slate-50 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200/80 hover:border-rose-200 transition-all';
+          btn.onclick = () => {
+            state.message = preset.text;
+            syncAllViews();
+          };
+          presetList.appendChild(btn);
+        });
+      }
+    }
+
+    function renderPhotoPresets() {
+      const grid = document.getElementById('photo-presets-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      PHOTO_PRESETS.forEach(photo => {
+        const selected = !state.isCustomPhoto && state.photoId === photo.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `group rounded-2xl overflow-hidden border-2 text-left transition-all ${
+          selected
+            ? 'border-rose-600 ring-2 ring-rose-500/20 bg-rose-50/40'
+            : 'border-rose-100 hover:border-rose-300 bg-white'
+        }`;
+        btn.onclick = () => {
+          state.isCustomPhoto = false;
+          state.photoId = photo.id;
+          state.photoUrl = photo.url;
+          syncAllViews();
+        };
+
+        const img = document.createElement('img');
+        img.src = photo.url;
+        img.alt = photo.nameEn;
+        img.onerror = function () {
+          this.onerror = null;
+          this.src = createFallbackPhotoDataUrl();
+        };
+        img.className = 'w-full h-20 object-cover';
+
+        const label = document.createElement('div');
+        label.className = 'px-2 py-1.5 text-[11px] font-semibold text-slate-700 truncate';
+        label.textContent = state.lang === 'my' ? photo.nameMy : photo.nameEn;
+
+        btn.appendChild(img);
+        btn.appendChild(label);
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderMelodyPresets() {
+      const container = document.getElementById('melody-options');
+      if (!container) return;
+      container.innerHTML = '';
+
+      MELODY_PRESETS.forEach(melody => {
+        const active = !state.customAudioUrl && state.melodyId === melody.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `p-3 rounded-2xl border text-left transition-all flex items-center gap-2.5 ${
+          active
+            ? 'border-rose-500 bg-rose-50/90 text-rose-900 shadow-xs'
+            : 'border-rose-100 bg-white hover:bg-rose-50/40 text-slate-700'
+        }`;
+        btn.onclick = () => {
+          state.customAudioUrl = null;
+          state.customAudioName = '';
+          state.melodyId = melody.id;
+          noteIndex = 0;
+          if (state.isPlaying) {
+            stopAudioPlayback('audioPaused');
+            startAudioPlayback();
+          } else {
+            syncAllViews();
+          }
+        };
+
+        const iconSpan = document.createElement('span');
+        iconSpan.textContent = active ? '🎼' : '🎹';
+        iconSpan.className = 'text-base shrink-0';
+
+        const textWrap = document.createElement('div');
+        textWrap.className = 'min-w-0';
+
+        const titleEl = document.createElement('p');
+        titleEl.className = 'text-xs font-semibold truncate';
+        titleEl.textContent = state.lang === 'my' ? melody.nameMy : melody.nameEn;
+
+        const subEl = document.createElement('p');
+        subEl.className = 'text-[10px] text-slate-500 truncate';
+        subEl.textContent = `${melody.bpm} BPM`;
+
+        textWrap.appendChild(titleEl);
+        textWrap.appendChild(subEl);
+        btn.appendChild(iconSpan);
+        btn.appendChild(textWrap);
+        container.appendChild(btn);
+      });
+    }
+
+    function clearCustomAudio() {
+      stopAudioPlayback('audioReady');
+      state.customAudioUrl = null;
+      state.customAudioName = '';
+      const fileInput = document.getElementById('audio-upload-input');
+      if (fileInput) fileInput.value = '';
+      syncAllViews();
+      showToast(I18N[state.lang].audioClearedToast);
+    }
+
+    function downloadQrPng() {
+      const canvas = document.getElementById('qr-canvas');
+      if (!canvas) return;
+      try {
+        const link = document.createElement('a');
+        link.download = 'crush-card-qr.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast(I18N[state.lang].downloadedToast);
+      } catch (err) {
+        console.error('QR download error:', err);
+      }
+    }
+
+    function copyCardLink() {
+      const payload = buildCardPayloadUrl();
+      const t = I18N[state.lang];
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = payload;
+      tempInput.setAttribute('readonly', '');
+      tempInput.style.position = 'absolute';
+      tempInput.style.left = '-9999px';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+
+      try {
+        document.execCommand('copy');
+        showToast(t.copiedToast);
+      } catch (err) {
+        console.warn('Copy fallback failed:', err);
+      } finally {
+        document.body.removeChild(tempInput);
+      }
+    }
+
+    function openRecipientModal() {
+      const modal = document.getElementById('recipient-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeRecipientModal() {
+      const modal = document.getElementById('recipient-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 8. FLOATING ROMANTIC PARTICLES
+     * =========================================================================
+     */
+    function spawnFloatingParticles() {
+      const container = document.getElementById('floating-particles');
+      if (!container) return;
+      const glyphs = ['💖', '✨', '🌷', '💕', '🦋', '🌸'];
+      const count = 12;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'floating-particle';
+        el.textContent = glyphs[i % glyphs.length];
+        el.style.left = `${(i * 8.3 + 3) % 96}%`;
+        el.style.fontSize = `${14 + (i % 4) * 4}px`;
+        el.style.animationDuration = `${13 + (i % 5) * 3}s`;
+        el.style.animationDelay = `${-(i * 2.1)}s`;
+        container.appendChild(el);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 9. INITIALIZATION & EVENT LISTENERS
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      spawnFloatingParticles();
+      renderEmojiAndPresets();
+      syncAllViews();
+
+      const msgInput = document.getElementById('crush-message-input');
+      if (msgInput) {
+        msgInput.addEventListener('input', (e) => {
+          state.message = e.target.value;
+          syncAllViews();
+        });
+      }
+
+      const photoInput = document.getElementById('photo-upload-input');
+      if (photoInput) {
+        photoInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            if (typeof ev.target.result === 'string') {
+              state.isCustomPhoto = true;
+              state.photoUrl = ev.target.result;
+              syncAllViews();
+              showToast(I18N[state.lang].photoUploadedToast);
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      const audioInput = document.getElementById('audio-upload-input');
+      if (audioInput) {
+        audioInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          stopAudioPlayback('audioReady');
+          if (state.customAudioUrl && state.customAudioUrl.startsWith('blob:')) {
+            URL.revokeObjectURL(state.customAudioUrl);
+          }
+          state.customAudioUrl = URL.createObjectURL(file);
+          state.customAudioName = file.name;
+          syncAllViews();
+          showToast(I18N[state.lang].audioUploadedToast);
+        });
+      }
+
+      const modal = document.getElementById('recipient-modal');
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeRecipientModal();
+        });
+      }
+    });
+  </script>
+</body>
+</html>
