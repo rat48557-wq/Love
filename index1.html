@@ -1,0 +1,2869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crush Card &amp; QR Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Inter', 'Noto Sans Myanmar', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Playfair Display', 'Noto Sans Myanmar', Georgia, serif;
+      --slide-dur: 4.4s;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.65s ease, color 0.4s ease;
+    }
+
+    .font-romantic-serif {
+      font-family: var(--font-serif);
+    }
+
+    /* ===================================================================== */
+    /* 1. THREE STUNNING ANIMATED ROMANTIC TEMPLATES                        */
+    /* ===================================================================== */
+    body.tpl-velvet-rose {
+      background:
+        radial-gradient(circle at 18% 12%, rgba(251, 191, 36, 0.16), transparent 42%),
+        radial-gradient(circle at 82% 20%, rgba(244, 63, 94, 0.28), transparent 48%),
+        linear-gradient(155deg, #450417 0%, #1c040e 52%, #0a0106 100%);
+      color: #fff1f2;
+    }
+
+    body.tpl-starlit-dream {
+      background:
+        radial-gradient(circle at 25% 15%, rgba(56, 189, 248, 0.2), transparent 45%),
+        radial-gradient(circle at 78% 18%, rgba(168, 85, 247, 0.24), transparent 48%),
+        linear-gradient(170deg, #0b102b 0%, #06091a 56%, #03040d 100%);
+      color: #f8fafc;
+    }
+
+    body.tpl-sakura-gold {
+      background:
+        radial-gradient(circle at 15% 12%, rgba(251, 113, 133, 0.26), transparent 45%),
+        radial-gradient(circle at 85% 18%, rgba(251, 191, 36, 0.25), transparent 48%),
+        linear-gradient(150deg, #ffe4ec 0%, #fff5f7 50%, #fef3c7 100%);
+      color: #2b0d1b;
+    }
+
+    /* Cinematic bokeh light rays in Velvet Rose Cinema */
+    .bokeh-ray {
+      position: fixed;
+      border-radius: 9999px;
+      pointer-events: none;
+      filter: blur(42px);
+      z-index: 1;
+      animation: rayFloat 9s ease-in-out infinite alternate;
+    }
+
+    @keyframes rayFloat {
+      0% { transform: translate(-12px, -10px) scale(0.95); opacity: 0.35; }
+      100% { transform: translate(18px, 16px) scale(1.12); opacity: 0.65; }
+    }
+
+    /* ===================================================================== */
+    /* 2. KEN BURNS MOTION, PAN/ZOOM & SMOOTH CROSSFADE                      */
+    /* ===================================================================== */
+    @keyframes kenBurnsMotionA {
+      0% { transform: scale(1.0) translate(0%, 0%); }
+      100% { transform: scale(1.1) translate(-2.2%, -1.6%); }
+    }
+
+    @keyframes kenBurnsMotionB {
+      0% { transform: scale(1.08) translate(-1.8%, 1.2%); }
+      100% { transform: scale(1.01) translate(1.8%, -1.4%); }
+    }
+
+    @keyframes kenBurnsMotionC {
+      0% { transform: scale(1.0) translate(1.5%, 1.5%); }
+      100% { transform: scale(1.11) translate(-1.5%, -1.8%); }
+    }
+
+    .kb-anim-0 { animation: kenBurnsMotionA var(--slide-dur) ease-in-out forwards; }
+    .kb-anim-1 { animation: kenBurnsMotionB var(--slide-dur) ease-in-out forwards; }
+    .kb-anim-2 { animation: kenBurnsMotionC var(--slide-dur) ease-in-out forwards; }
+
+    @keyframes photoCrossfadeIn {
+      0% { opacity: 0; filter: blur(4px); }
+      100% { opacity: 1; filter: blur(0px); }
+    }
+
+    .photo-crossfade {
+      animation: photoCrossfadeIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes captionLift {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .caption-lift {
+      animation: captionLift 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+    }
+
+    /* ===================================================================== */
+    /* 3. CONTINUOUS FALLING PARTICLES (PETALS, BLOSSOMS & HEARTS)          */
+    /* ===================================================================== */
+    @keyframes fallPetal {
+      0% {
+        transform: translateY(-10vh) translateX(0px) rotate(0deg) scale(0.9);
+        opacity: 0;
+      }
+      12% { opacity: 0.92; }
+      50% {
+        transform: translateY(48vh) translateX(26px) rotate(155deg) scale(1.05);
+      }
+      88% { opacity: 0.85; }
+      100% {
+        transform: translateY(108vh) translateX(-24px) rotate(310deg) scale(0.92);
+        opacity: 0;
+      }
+    }
+
+    .falling-item {
+      position: fixed;
+      pointer-events: none;
+      user-select: none;
+      z-index: 2;
+      animation-name: fallPetal;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+
+    @keyframes heartFloatUp {
+      0% { transform: translate(0, 0) scale(0.45); opacity: 1; }
+      100% { transform: translate(var(--dx, 0px), var(--dy, -95px)) scale(1.25); opacity: 0; }
+    }
+
+    .burst-particle {
+      position: fixed;
+      pointer-events: none;
+      user-select: none;
+      z-index: 45;
+      font-size: 20px;
+      animation: heartFloatUp 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .velvet-frame-glow {
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.38), 0 26px 64px -14px rgba(225, 29, 72, 0.52);
+    }
+
+    .starlit-frame-glow {
+      box-shadow: 0 0 42px rgba(129, 140, 248, 0.36), 0 26px 64px -14px rgba(15, 23, 42, 0.9);
+    }
+
+    .sakura-frame-glow {
+      box-shadow: 0 22px 52px -12px rgba(236, 72, 153, 0.28), 0 0 0 1px rgba(251, 191, 36, 0.45);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 228, 236, 0.16);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(244, 63, 94, 0.38);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="tpl-velvet-rose antialiased selection:bg-rose-300 selection:text-rose-950">
+  <!-- Starlit Aurora & Falling Shooting Stars Canvas -->
+  <canvas id="starfield-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 hidden"></canvas>
+
+  <!-- Velvet Cinema Bokeh Rays Layer -->
+  <div id="bokeh-rays-layer" aria-hidden="true"></div>
+
+  <!-- Continuous Falling Petals / Sakura / Hearts Layer -->
+  <div id="falling-particles-layer" aria-hidden="true"></div>
+
+  <!-- ===================================================================== -->
+  <!-- PURE RECIPIENT VIEW MODE (#v=... or ?v=...)                          -->
+  <!-- Zero extra buttons or studio controls; instant auto-play on scan.   -->
+  <!-- ===================================================================== -->
+  <main
+    id="pure-recipient-view"
+    class="hidden relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-6 sm:px-6 sm:py-10"
+    aria-label="Romantic Crush Card"
+  >
+    <article
+      id="recipient-card"
+      class="w-full max-w-md rounded-[2.25rem] p-5 sm:p-7 backdrop-blur-xl border transition-all duration-500 space-y-4 relative overflow-hidden"
+    >
+      <!-- Top Story Progress Bars -->
+      <div id="recipient-progress" class="grid gap-1.5"></div>
+
+      <!-- Header Label & Slide Counter -->
+      <div class="flex items-center justify-between gap-2">
+        <span id="recipient-badge" class="text-[11px] font-semibold tracking-wider uppercase px-3 py-1 rounded-full"></span>
+        <span id="recipient-counter" class="text-xs font-semibold opacity-75">1 / 1</span>
+      </div>
+
+      <!-- Sharp High-Resolution Photo Stage with Ken Burns & Crossfade -->
+      <div
+        id="recipient-stage"
+        class="relative rounded-3xl overflow-hidden aspect-[4/3] border shadow-xl select-none cursor-pointer"
+      >
+        <img
+          id="recipient-img"
+          src=""
+          alt="Memory photo"
+          onerror="this.onerror=null; this.src=buildFallbackIllustrationDataUrl('For You', 'Made with love', '#881337', '#2b0618', '#fda4af', '💖');"
+          class="w-full h-full object-cover photo-crossfade"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none"></div>
+        <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5 text-white pointer-events-none">
+          <p id="recipient-caption" class="font-romantic-serif text-lg sm:text-xl font-semibold leading-snug drop-shadow caption-lift"></p>
+        </div>
+      </div>
+
+      <button type="button" id="recipient-music-btn" onclick="startTrimmedAudioPlayback(true); scheduleMusicBtnSync();"
+        class="hidden mx-auto flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold bg-white/15 border border-white/30 backdrop-blur">
+        🔊 <span id="recipient-music-label">Tap to play music</span>
+      </button>
+
+      <!-- Subtle Closing Note on Final Photo -->
+      <p id="recipient-closing-note" class="hidden text-center text-xs sm:text-sm font-medium opacity-90 pt-1"></p>
+    </article>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- STUDIO / MANAGER MODE (Creator Workspace)                             -->
+  <!-- ===================================================================== -->
+  <div id="studio-manager-view" class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-16">
+    <!-- Top Header & Bilingual EN / MY Toggle -->
+    <header class="pb-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 via-pink-500 to-amber-500 text-white flex items-center justify-center shadow-lg shadow-rose-500/25 shrink-0">
+          <span class="text-xl" aria-hidden="true">💌</span>
+        </div>
+        <div class="min-w-0">
+          <h1 id="ui-title" class="text-lg sm:text-xl font-bold tracking-tight truncate">Crush Card &amp; QR Studio</h1>
+          <p id="ui-subtitle" class="text-xs sm:text-sm opacity-80 truncate">Crisp 10-photo auto-slideshow, audio trimmer &amp; scannable QR card</p>
+        </div>
+      </div>
+
+      <div class="inline-flex items-center rounded-2xl bg-white/95 text-slate-900 border border-rose-200/80 p-1 shadow-sm" role="group" aria-label="Language toggle">
+        <button type="button" id="btn-lang-en" onclick="setLanguage('en')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 text-white">English</button>
+        <button type="button" id="btn-lang-my" onclick="setLanguage('my')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:text-rose-600">မြန်မာ (MY)</button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- LEFT COLUMN: Editor Controls (7 cols) -->
+      <section class="lg:col-span-7 space-y-5" aria-label="Card Builder Controls">
+
+        <!-- 1. Animated Romantic Template Selector -->
+        <div class="rounded-3xl bg-white/95 text-slate-900 border border-rose-200/75 p-5 sm:p-6 shadow-md space-y-4">
+          <h2 id="ui-sec1" class="text-sm sm:text-base font-bold flex items-center gap-2">
+            <span class="inline-flex w-6 h-6 rounded-full bg-rose-100 text-rose-600 text-xs font-bold items-center justify-center">1</span>
+            Animated Romantic Template (Falling Effects &amp; Motion)
+          </h2>
+          <div id="studio-template-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- 2. Up to 10 Crisp Photos & Crush Captions -->
+        <div class="rounded-3xl bg-white/95 text-slate-900 border border-rose-200/75 p-5 sm:p-6 shadow-md space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="ui-sec2" class="text-sm sm:text-base font-bold flex items-center gap-2">
+              <span class="inline-flex w-6 h-6 rounded-full bg-rose-100 text-rose-600 text-xs font-bold items-center justify-center">2</span>
+              Photo Slideshow (Up to 10 Sharp Photos)
+            </h2>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer transition-colors">
+                <span>📷</span>
+                <span id="ui-btn-add-photos">Add Photos</span>
+                <input type="file" id="input-photo-files" accept="image/*" multiple class="hidden" />
+              </label>
+              <button type="button" id="btn-add-slide" onclick="addSlideSlot()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold">
+                + Slide
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Photo Editor -->
+          <div class="p-4 rounded-2xl bg-rose-50/65 border border-rose-200/80 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="ui-active-photo-label" class="text-xs font-bold text-rose-700 uppercase tracking-wide">Photo 1 / 3</span>
+              <div class="flex items-center gap-2 text-xs">
+                <label id="ui-lbl-slide-sec" for="input-slide-seconds" class="font-medium text-slate-600">Slide Time (s):</label>
+                <input
+                  type="number"
+                  id="input-slide-seconds"
+                  min="2"
+                  max="12"
+                  step="0.5"
+                  value="4.4"
+                  onchange="updateSlideDuration(this.value)"
+                  class="w-16 rounded-lg border border-rose-200 bg-white px-2 py-1 text-xs font-semibold text-slate-800"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label id="ui-lbl-caption" for="input-caption" class="block text-xs font-semibold text-slate-700 mb-1">
+                Short Crush Line &amp; Emojis
+              </label>
+              <input
+                type="text"
+                id="input-caption"
+                maxlength="110"
+                placeholder="You are my favorite notification. ✨💖"
+                class="w-full rounded-xl border border-rose-200 bg-white focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10 outline-none px-3.5 py-2.5 text-sm text-slate-900"
+              />
+            </div>
+
+            <!-- Quick Emojis & English Presets -->
+            <div id="studio-emoji-row" class="flex flex-wrap gap-1.5"></div>
+            <div id="studio-preset-lines" class="flex flex-wrap gap-1.5"></div>
+
+            <!-- Sample Sharp Artwork Presets -->
+            <div>
+              <span id="ui-lbl-samples" class="block text-[11px] font-medium text-slate-500 mb-1.5">Quick Sample Artwork</span>
+              <div id="studio-sample-grid" class="grid grid-cols-5 gap-2"></div>
+            </div>
+
+            <!-- Optional Direct Photo URL -->
+            <div>
+              <label id="ui-lbl-photo-url" for="input-photo-url" class="block text-[11px] font-medium text-slate-500 mb-1">
+                Or Paste Direct Image URL
+              </label>
+              <input
+                type="url"
+                id="input-photo-url"
+                placeholder="photo1.jpg  or  https://example.com/photo.jpg"
+                class="w-full rounded-xl border border-rose-200 bg-white focus:border-rose-500 outline-none px-3 py-1.5 text-xs text-slate-800"
+              />
+            </div>
+          </div>
+
+          <!-- Filmstrip of All Photos (Up to 10) -->
+          <div id="studio-filmstrip" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+        </div>
+
+        <!-- 3. Audio Trimmer / Cut Editor + Auto-Play Soundtrack -->
+        <div class="rounded-3xl bg-white/95 text-slate-900 border border-rose-200/75 p-5 sm:p-6 shadow-md space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="ui-sec3" class="text-sm sm:text-base font-bold flex items-center gap-2">
+              <span class="inline-flex w-6 h-6 rounded-full bg-rose-100 text-rose-600 text-xs font-bold items-center justify-center">3</span>
+              Audio Trimmer &amp; Cut Editor (Start / End Cut)
+            </h2>
+
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-semibold cursor-pointer">
+              <span>🎵</span>
+              <span id="ui-btn-upload-audio">Upload Audio / MP3</span>
+              <input type="file" id="input-audio-file" accept="audio/*" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Built-in Romantic Melodies -->
+          <div id="studio-melody-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+
+          <!-- Visual Timeline Cut Bar & Start / End Trimmer Controls -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-700">
+              <span id="ui-trim-window-label">Cut Window: 0.0s – 18.0s</span>
+              <span id="ui-trim-dur-label" class="text-rose-600">Length: 18.0s</span>
+            </div>
+
+            <!-- Visual Timeline Highlight Bar -->
+            <div class="relative h-6 rounded-xl bg-slate-200 overflow-hidden select-none">
+              <div id="trim-active-bar" class="absolute top-0 bottom-0 bg-gradient-to-r from-rose-500 to-pink-500 opacity-85 transition-all"></div>
+              <div id="trim-playhead-marker" class="hidden absolute top-0 bottom-0 w-0.5 bg-amber-300 shadow-[0_0_8px_#fde047]"></div>
+            </div>
+
+            <!-- Start Time (Cut In) & End Time (Cut Out) Sliders + Numeric Inputs -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <label for="trim-start-range" id="ui-lbl-trim-start" class="font-semibold text-slate-700">Start Cut (In)</label>
+                  <input
+                    type="number"
+                    id="trim-start-num"
+                    min="0"
+                    step="0.5"
+                    value="0"
+                    onchange="setTrimRange(this.value, state.trimEndSec)"
+                    class="w-16 rounded-lg border border-slate-300 bg-white px-2 py-0.5 text-xs font-mono text-right"
+                  />
+                </div>
+                <input
+                  type="range"
+                  id="trim-start-range"
+                  min="0"
+                  max="60"
+                  step="0.5"
+                  value="0"
+                  oninput="setTrimRange(this.value, state.trimEndSec)"
+                  class="w-full accent-rose-600 cursor-pointer"
+                />
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <label for="trim-end-range" id="ui-lbl-trim-end" class="font-semibold text-slate-700">End Cut (Out)</label>
+                  <input
+                    type="number"
+                    id="trim-end-num"
+                    min="0.5"
+                    step="0.5"
+                    value="18"
+                    onchange="setTrimRange(state.trimStartSec, this.value)"
+                    class="w-16 rounded-lg border border-slate-300 bg-white px-2 py-0.5 text-xs font-mono text-right"
+                  />
+                </div>
+                <input
+                  type="range"
+                  id="trim-end-range"
+                  min="0.5"
+                  max="60"
+                  step="0.5"
+                  value="18"
+                  oninput="setTrimRange(state.trimStartSec, this.value)"
+                  class="w-full accent-rose-600 cursor-pointer"
+                />
+              </div>
+            </div>
+
+            <!-- Loop & Smooth Fade Toggles + Cut Preview Button -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200">
+              <div class="flex items-center gap-4 text-xs font-medium text-slate-700">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="checkbox" id="chk-audio-loop" checked onchange="state.audioLoop = this.checked" class="accent-rose-600 rounded" />
+                  <span id="ui-lbl-loop">Loop Cut</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="checkbox" id="chk-audio-fade" checked onchange="state.audioFade = this.checked" class="accent-rose-600 rounded" />
+                  <span id="ui-lbl-fade">Smooth Fade</span>
+                </label>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="previewCutSegment()"
+                  class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors"
+                >
+                  <span id="ui-btn-preview-cut">▶ Preview Cut</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="stopCutAudio()"
+                  class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold transition-colors"
+                >
+                  <span id="ui-btn-stop-cut">■ Stop</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Optional Shareable MP3 URL -->
+          <div>
+            <label id="ui-lbl-audio-url" for="input-audio-url" class="block text-xs font-medium text-slate-600 mb-1">
+              Or Direct Shareable .MP3 URL (for cross-device scan)
+            </label>
+            <input
+              type="url"
+              id="input-audio-url"
+              placeholder="song.mp3  or  https://example.com/romantic-song.mp3"
+              class="w-full rounded-xl border border-rose-200 bg-rose-50/30 focus:bg-white focus:border-rose-500 outline-none px-3 py-2 text-xs text-slate-800"
+            />
+          </div>
+        </div>
+
+        <!-- GitHub Auto-Upload (photos & music hosted in your own GitHub Pages repo) -->
+        <details id="gh-panel" class="rounded-3xl bg-white/95 text-slate-900 border border-rose-200/75 p-5 sm:p-6 shadow-md">
+          <summary class="cursor-pointer text-sm sm:text-base font-bold flex items-center gap-2 select-none">
+            <span>☁️</span>
+            <span>GitHub Auto-Upload (ပုံ / သီချင်း အလိုအလျောက်တင်)</span>
+            <span id="gh-status-pill" class="ml-auto text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">Not connected</span>
+          </summary>
+          <div class="mt-4 space-y-3 text-xs text-slate-600">
+            <p class="leading-relaxed">
+              ချိတ်ဆက်ထားရင် ပုံနဲ့ MP3 ကို ရွေးလိုက်တာနဲ့ သင့် GitHub repo ထဲ အလိုအလျောက် တင်ပေးပြီး QR link ထဲ ဖိုင်နာမည်တိုတိုပဲ ထည့်ပေးပါမယ်။
+              Token ကို <b>ဒီဖုန်း/ဘရောက်ဇာထဲမှာပဲ</b> သိမ်းပါတယ်။ QR/link ထဲ ဘယ်တော့မှ မပါပါဘူး။
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="gh-owner" class="block font-medium mb-1">GitHub username</label>
+                <input id="gh-owner" type="text" autocapitalize="off" autocomplete="off" class="w-full rounded-xl border border-rose-200 bg-rose-50/30 px-3 py-2 text-xs text-slate-800 outline-none focus:border-rose-500" />
+              </div>
+              <div>
+                <label for="gh-repo" class="block font-medium mb-1">Repo name</label>
+                <input id="gh-repo" type="text" autocapitalize="off" autocomplete="off" class="w-full rounded-xl border border-rose-200 bg-rose-50/30 px-3 py-2 text-xs text-slate-800 outline-none focus:border-rose-500" />
+              </div>
+            </div>
+            <div>
+              <label for="gh-token" class="block font-medium mb-1">Access Token</label>
+              <input id="gh-token" type="password" autocapitalize="off" autocomplete="off" placeholder="github_pat_..." class="w-full rounded-xl border border-rose-200 bg-rose-50/30 px-3 py-2 text-xs text-slate-800 outline-none focus:border-rose-500" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="ghConnect()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold">Connect</button>
+              <button type="button" onclick="ghDisconnect()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Disconnect / Token ဖျက်မည်</button>
+            </div>
+            <p id="gh-status-msg" class="font-medium"></p>
+            <ol class="list-decimal pl-5 space-y-1 leading-relaxed">
+              <li>GitHub → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token</li>
+              <li>Repository access: <b>Only select repositories</b> → သင့် Pages repo (ဥပမာ Love) တစ်ခုတည်း ရွေးပါ</li>
+              <li>Permissions → Repository permissions → <b>Contents: Read and write</b></li>
+              <li>Token ကို ကော်ပီကူးပြီး အပေါ်က ကွက်ထဲ ထည့်၊ Connect နှိပ်ပါ</li>
+            </ol>
+            <p class="leading-relaxed">⏱ ဖိုင်တင်ပြီး GitHub Pages ပေါ်ပေါက်ဖို့ ၁–၂ မိနစ် ကြာနိုင်ပါတယ်။ QR မျှဝေခင် ခဏစောင့်ပါ။</p>
+          </div>
+        </details>
+
+        <!-- 4. Working QR Code Generator, Link & Test Recipient View -->
+        <div class="rounded-3xl bg-white/95 text-slate-900 border border-rose-200/75 p-5 sm:p-6 shadow-md space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="ui-sec4" class="text-sm sm:text-base font-bold flex items-center gap-2">
+              <span class="inline-flex w-6 h-6 rounded-full bg-rose-100 text-rose-600 text-xs font-bold items-center justify-center">4</span>
+              Scannable QR Code &amp; Recipient Link
+            </h2>
+            <span id="studio-qr-status-pill" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              QR Verified &amp; Scannable
+            </span>
+          </div>
+
+          <div>
+            <label id="ui-lbl-base-url" for="input-base-url" class="block text-xs font-medium text-slate-600 mb-1">
+              Hosted Page URL (GitHub Pages / Any Hosting URL)
+            </label>
+            <input
+              type="url"
+              id="input-base-url"
+              placeholder="https://rat48557-wq.github.io/Love/"
+              class="w-full rounded-xl border border-rose-200 bg-rose-50/30 focus:bg-white focus:border-rose-500 outline-none px-3 py-2 text-xs font-mono text-slate-800"
+            />
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-5 pt-1">
+            <!-- Scannable QR Matrix Container -->
+            <div class="p-3.5 rounded-3xl bg-white border-2 border-rose-100 shadow-inner shrink-0 flex flex-col items-center">
+              <div id="studio-qr-matrix" class="w-[264px] h-[264px] flex items-center justify-center"></div>
+            </div>
+
+            <div class="flex-1 w-full space-y-3 text-center sm:text-left">
+              <p id="ui-qr-hint" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Scanning this QR opens pure card view with auto-playing photos, falling template effects, and auto-playing cut music.
+              </p>
+
+              <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-left">
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Recipient URL</span>
+                <p id="studio-share-link-preview" class="text-[11px] font-mono text-slate-700 break-all line-clamp-2"></p>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <button
+                  type="button"
+                  onclick="downloadQrPng()"
+                  class="px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition-all"
+                >
+                  <span id="ui-btn-dl-qr">Download QR (PNG)</span>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="copyShareLink()"
+                  class="px-3.5 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-semibold transition-all"
+                >
+                  <span id="ui-btn-copy-url">Copy Link</span>
+                </button>
+
+                <a
+                  id="studio-test-recipient-link"
+                  href="#v="
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1 transition-all"
+                >
+                  <span id="ui-btn-test-view">Test Recipient View</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+
+              <div id="studio-feedback-box" class="hidden text-xs font-medium px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Live Animated Mobile Card Preview (5 cols) -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-6" aria-label="Live Card Preview">
+        <div class="rounded-3xl bg-white/92 text-slate-900 backdrop-blur-md border border-rose-200/75 p-4 sm:p-5 shadow-lg">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <span id="ui-preview-heading" class="text-xs sm:text-sm font-bold flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+              Live Auto-Animate Preview
+            </span>
+            <button type="button" onclick="restartPreviewSlideshow()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 underline">
+              <span id="ui-btn-restart">Replay</span>
+            </button>
+          </div>
+
+          <div class="mx-auto max-w-[360px] rounded-[2.5rem] bg-slate-950 p-2.5 shadow-2xl border-[3px] border-slate-800">
+            <div class="w-24 h-4 bg-slate-900 rounded-b-2xl mx-auto mb-1.5 flex items-center justify-center">
+              <div class="w-10 h-1 rounded-full bg-slate-700"></div>
+            </div>
+
+            <div id="preview-card" class="rounded-[2rem] p-4 space-y-3 border transition-all duration-500 relative overflow-hidden">
+              <div id="preview-progress" class="grid gap-1"></div>
+
+              <div class="flex items-center justify-between">
+                <span id="preview-badge" class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full"></span>
+                <span id="preview-counter" class="text-[11px] font-semibold opacity-75">1 / 3</span>
+              </div>
+
+              <div onclick="stepPreviewSlide(1)" class="relative rounded-2xl overflow-hidden aspect-[4/3] border cursor-pointer">
+                <img
+                  id="preview-img"
+                  src=""
+                  alt="Preview photo"
+                  onerror="this.onerror=null; this.src=buildFallbackIllustrationDataUrl('For You', 'Made with love', '#881337', '#2b0618', '#fda4af', '💖');"
+                  class="w-full h-full object-cover photo-crossfade"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
+                <div class="absolute inset-x-0 bottom-0 p-3 text-white">
+                  <p id="preview-caption" class="font-romantic-serif text-sm font-semibold leading-snug caption-lift"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. TEMPLATES, SHARP SAMPLE ARTWORK & BILINGUAL TRANSLATIONS
+     * =========================================================================
+     */
+    const TEMPLATES = {
+      'velvet-rose': {
+        id: 'velvet-rose',
+        bodyClass: 'tpl-velvet-rose',
+        nameEn: 'Velvet Rose Cinema',
+        nameMy: 'နှင်းဆီကတ္တီပါ ရုပ်ရှင်',
+        badgeEn: 'Velvet Rose ✨',
+        badgeMy: 'နှင်းဆီကတ္တီပါ ✨',
+        closingEn: 'Every frame with you feels like my favorite movie. 💖',
+        closingMy: 'မင်းနဲ့အတူရှိတဲ့ အခိုက်အတန့်တိုင်းက ကိုယ့်ရဲ့ အကြိုက်ဆုံး ရုပ်ရှင်လေးလိုပါပဲ။ 💖',
+        cardClass: 'bg-rose-950/75 text-rose-50 border-amber-300/35 velvet-frame-glow',
+        badgeClass: 'bg-amber-400/20 text-amber-200 border border-amber-300/35',
+        stageBorderClass: 'border-amber-300/35',
+        fallingGlyphs: ['🌹', '🥀', '✨', '💖', '🌹']
+      },
+      'starlit-dream': {
+        id: 'starlit-dream',
+        bodyClass: 'tpl-starlit-dream',
+        nameEn: 'Starlit Dreamscape',
+        nameMy: 'ကြယ်စင်ည အိပ်မက်',
+        badgeEn: 'Starlit Dream 🌙',
+        badgeMy: 'ကြယ်စင်ည အိပ်မက် 🌙',
+        closingEn: 'Across midnight skies and falling stars, my heart chooses you. 💫',
+        closingMy: 'ကြယ်စင်ညနဲ့ ကြယ်ကြွေလေးတွေကြားမှာ ကိုယ့်ရင်ခုန်သံက မင်းဆီမှာပဲ ရပ်တန့်နေတယ်။ 💫',
+        cardClass: 'bg-slate-900/75 text-indigo-50 border-indigo-400/35 starlit-frame-glow',
+        badgeClass: 'bg-indigo-500/25 text-indigo-200 border border-indigo-400/35',
+        stageBorderClass: 'border-indigo-400/35',
+        fallingGlyphs: ['✨', '💫', '⭐', '🌙', '💜']
+      },
+      'sakura-gold': {
+        id: 'sakura-gold',
+        bodyClass: 'tpl-sakura-gold',
+        nameEn: 'Sakura & Golden Hearts',
+        nameMy: 'ချယ်ရီနဲ့ ရွှေရောင်နှလုံးသား',
+        badgeEn: 'Sakura Gold 🌸',
+        badgeMy: 'ချယ်ရီရွှေရောင် 🌸',
+        closingEn: 'Soft sakura petals and golden warmth—just like your smile. 🌸💛',
+        closingMy: 'ချယ်ရီပန်းကြွေလေးတွေနဲ့ ရွှေရောင်နွေးထွေးမှုလိုပဲ မင်းအပြုံးလေးက ရင်ထဲစွဲနေတယ်။ 🌸💛',
+        cardClass: 'bg-white/90 text-rose-950 border-pink-300/80 sakura-frame-glow',
+        badgeClass: 'bg-pink-100 text-pink-700 border border-pink-300/70',
+        stageBorderClass: 'border-pink-200 ring-4 ring-white',
+        fallingGlyphs: ['🌸', '💛', '💖', '🌷', '✨']
+      }
+    };
+
+    const BUILTIN_MELODIES = [
+      {
+        id: 'velvet-waltz',
+        nameEn: 'Velvet Waltz',
+        nameMy: 'နှင်းဆီ ဝေါ့ဇ်',
+        bpm: 78,
+        totalSec: 24,
+        wave: 'sine',
+        chords: [
+          [261.63, 329.63, 392.00, 493.88],
+          [220.00, 261.63, 329.63, 392.00],
+          [174.61, 220.00, 261.63, 349.23],
+          [196.00, 246.94, 293.66, 392.00]
+        ]
+      },
+      {
+        id: 'starlight-lullaby',
+        nameEn: 'Starlight Lullaby',
+        nameMy: 'ကြယ်စင် တေးသံ',
+        bpm: 74,
+        totalSec: 24,
+        wave: 'triangle',
+        chords: [
+          [293.66, 369.99, 440.00, 587.33],
+          [246.94, 293.66, 369.99, 493.88],
+          [196.00, 246.94, 293.66, 392.00],
+          [220.00, 277.18, 329.63, 440.00]
+        ]
+      },
+      {
+        id: 'sakura-breeze',
+        nameEn: 'Sakura Breeze',
+        nameMy: 'ချယ်ရီလေပြေ',
+        bpm: 84,
+        totalSec: 24,
+        wave: 'sine',
+        chords: [
+          [329.63, 415.30, 493.88, 659.25],
+          [277.18, 329.63, 415.30, 554.37],
+          [220.00, 277.18, 329.63, 440.00],
+          [246.94, 311.13, 369.99, 493.88]
+        ]
+      }
+    ];
+
+    function buildFallbackIllustrationDataUrl(title, subtitle, c1, c2, glow, emoji) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720">
+          <defs>
+            <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${c1}" />
+              <stop offset="100%" stop-color="${c2}" />
+            </linearGradient>
+            <radialGradient id="r" cx="50%" cy="42%" r="45%">
+              <stop offset="0%" stop-color="${glow}" stop-opacity="0.38" />
+              <stop offset="100%" stop-color="${glow}" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="960" height="720" fill="url(#g)" />
+          <circle cx="480" cy="300" r="320" fill="url(#r)" />
+          <text x="480" y="315" text-anchor="middle" font-size="132" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">${emoji}</text>
+          <text x="480" y="438" text-anchor="middle" font-size="42" font-weight="700" fill="#ffffff" fill-opacity="0.95" font-family="Georgia, serif">${title}</text>
+          <text x="480" y="492" text-anchor="middle" font-size="24" font-weight="500" fill="#ffffff" fill-opacity="0.78" font-family="Inter, Arial, sans-serif">${subtitle}</text>
+        </svg>
+      `.trim();
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const SAMPLE_PHOTOS = [
+      {
+        id: 'sample-rose',
+        labelEn: 'Rose',
+        labelMy: 'နှင်းဆီ',
+        url: buildFallbackIllustrationDataUrl('Velvet Rose', 'You are my favorite notification', '#881337', '#260616', '#fda4af', '🌹')
+      },
+      {
+        id: 'sample-star',
+        labelEn: 'Starry',
+        labelMy: 'ကြယ်စင်',
+        url: buildFallbackIllustrationDataUrl('Starlit Night', 'Every day is better with you in it', '#1e1b4b', '#2e1065', '#a5b4fc', '🌙')
+      },
+      {
+        id: 'sample-sakura',
+        labelEn: 'Sakura',
+        labelMy: 'ချယ်ရီ',
+        url: buildFallbackIllustrationDataUrl('Sakura Bloom', 'Looking at you causes butterflies', '#be185d', '#701a75', '#f9a8d4', '🌸')
+      },
+      {
+        id: 'sample-heart',
+        labelEn: 'Heart',
+        labelMy: 'နှလုံးသား',
+        url: buildFallbackIllustrationDataUrl('Golden Heart', 'Caught you smiling today', '#9f1239', '#4c0519', '#fcd34d', '💛')
+      },
+      {
+        id: 'sample-spark',
+        labelEn: 'Spark',
+        labelMy: 'ကြည်နူး',
+        url: buildFallbackIllustrationDataUrl('Sweet Spark', 'Just a little reminder: You are adorable', '#581c87', '#831843', '#f0abfc', '✨')
+      }
+    ];
+
+    const QUICK_EMOJIS = ['✨', '💖', '🌹', '🌸', '🌙', '💫', '💛', '😉', '🦋', '💘', '🌷', '🧸'];
+
+    const CRUSH_PRESETS = [
+      'You are my favorite notification. ✨💖',
+      'Just a little reminder: You’re adorable. 🌸💛',
+      'Every day is better with you in it. 🌙💫',
+      'Caught you smiling. 😉🌹',
+      'Warning: Looking at you causes butterflies. 🦋💘'
+    ];
+
+    const UI_TEXT = {
+      en: {
+        title: 'Crush Card & QR Studio',
+        subtitle: 'Crisp 10-photo auto-slideshow, audio trimmer & scannable QR card',
+        sec1: 'Animated Romantic Template (Falling Effects & Motion)',
+        sec2: 'Photo Slideshow (Up to 10 Sharp Photos)',
+        btnAddPhotos: 'Add Photos',
+        btnAddSlide: '+ Slide',
+        activePhoto: (i, n) => `Photo ${i} / ${n}`,
+        lblSlideSec: 'Slide Time (s):',
+        lblCaption: 'Short Crush Line & Emojis',
+        lblSamples: 'Quick Sample Artwork',
+        lblPhotoUrl: 'Or Paste Direct Image URL',
+        sec3: 'Audio Trimmer & Cut Editor (Start / End Cut)',
+        btnUploadAudio: 'Upload Audio / MP3',
+        trimWindow: (s, e) => `Cut Window: ${s.toFixed(1)}s – ${e.toFixed(1)}s`,
+        trimDur: (d) => `Length: ${d.toFixed(1)}s`,
+        lblTrimStart: 'Start Cut (In)',
+        lblTrimEnd: 'End Cut (Out)',
+        lblLoop: 'Loop Cut',
+        lblFade: 'Smooth Fade',
+        btnPreviewCut: '▶ Preview Cut',
+        btnStopCut: '■ Stop',
+        lblAudioUrl: 'Or Direct Shareable .MP3 URL (for cross-device scan)',
+        sec4: 'Scannable QR Code & Recipient Link',
+        qrPillOk: 'QR Verified & Scannable',
+        qrPillStored: 'QR + Saved Card Ready',
+        lblBaseUrl: 'Hosted Page URL (GitHub Pages / Any Hosting URL)',
+        qrHint: 'Scanning this QR opens pure card view with auto-playing photos, falling template effects, and auto-playing cut music.',
+        btnDlQr: 'Download QR (PNG)',
+        btnCopyUrl: 'Copy Link',
+        btnTestView: 'Test Recipient View',
+        previewHeading: 'Live Auto-Animate Preview',
+        btnRestart: 'Replay',
+        toastCopied: 'Recipient link copied to clipboard!',
+        toastQrSaved: 'High-contrast QR PNG downloaded!',
+        toastMaxPhotos: 'Maximum 10 photos supported per card.',
+        toastLocalAudio: 'This song stays on this device only. To share it: upload the MP3 to your GitHub repo, then type its file name (e.g. song.mp3) in the Audio Link box.',
+        toastAudioUrlBad: 'Could not load that audio link. Check the file name / link.',
+        toastLocalPhotos: 'Uploaded photos stay on this device. For other phones to see them, paste a direct image link (https://…) instead.'
+      },
+      my: {
+        title: 'Crush Card & QR စတူဒီယို',
+        subtitle: 'ပုံ ၁၀ ပုံအထိ ကြည်ကြည်လင်လင် auto ရွေ့ပြီး သီချင်းဖြတ်ညှပ်နိုင်သော QR Card',
+        sec1: 'ကြွေဆင်း Effect နှင့် Motion ပါသော Template များ',
+        sec2: 'ပုံအစီအစဉ် (ကြည်လင်ပြတ်သားသော ပုံ ၁၀ ပုံအထိ)',
+        btnAddPhotos: 'ပုံများရွေးမည်',
+        btnAddSlide: '+ ပုံထပ်မည်',
+        activePhoto: (i, n) => `ပုံအမှတ် ${i} / ${n}`,
+        lblSlideSec: 'တစ်ပုံကြာချိန် (စက္ကန့်):',
+        lblCaption: 'ပုံပေါ်ပေါ်မည့် Crush စာသားနှင့် Emoji',
+        lblSamples: 'အဆင်သင့် နမူနာပုံများ',
+        lblPhotoUrl: 'သို့မဟုတ် Direct Image Link ထည့်ရန်',
+        sec3: 'သီချင်း ဖြတ်ညှပ်ရန် (Start / End Cut Editor)',
+        btnUploadAudio: 'MP3 / Audio တင်မည်',
+        trimWindow: (s, e) => `ဖြတ်ထားသော အပိုင်း: ${s.toFixed(1)}s – ${e.toFixed(1)}s`,
+        trimDur: (d) => `ကြာချိန်: ${d.toFixed(1)}s`,
+        lblTrimStart: 'စတင်မည့်အချိန် (Start Cut)',
+        lblTrimEnd: 'ပြီးဆုံးမည့်အချိန် (End Cut)',
+        lblLoop: 'ပြန်လည်တီးခတ်မည် (Loop)',
+        lblFade: 'အသံငြိမ့်ညှင်းစွာ ဝင်/ထွက်',
+        btnPreviewCut: '▶ ဖြတ်ထားတာ နားထောင်မည်',
+        btnStopCut: '■ ရပ်မည်',
+        lblAudioUrl: 'သို့မဟုတ် တိုက်ရိုက်ဖွင့်နိုင်သော .MP3 Link',
+        sec4: 'Scan ဖတ်နိုင်သော QR Code နှင့် Link',
+        qrPillOk: 'QR Scan ဖတ်ရန် အဆင်သင့်',
+        qrPillStored: 'QR + သိမ်းဆည်းထားသော Card အဆင်သင့်',
+        lblBaseUrl: 'Hosted Page URL (GitHub Pages Link ထည့်ရန်)',
+        qrHint: 'QR ကို Scan ဖတ်လိုက်တာနဲ့ ခလုတ်တွေ မပါဘဲ ပုံတွေ auto ရွေ့ပြီး ဖြတ်ထားတဲ့ သီချင်းလေး auto ပွင့်လာပါမယ်။',
+        btnDlQr: 'QR ဒေါင်းမည် (PNG)',
+        btnCopyUrl: 'Link ကူးယူမည်',
+        btnTestView: 'Recipient View စမ်းကြည့်မည်',
+        previewHeading: 'Live Auto-Animate Preview',
+        btnRestart: 'အစမှပြန်ပြ',
+        toastCopied: 'Recipient Link ကို ကူးယူပြီးပါပြီ!',
+        toastQrSaved: 'QR Code PNG ကို ဒေါင်းလုဒ်ဆွဲပြီးပါပြီ!',
+        toastMaxPhotos: 'Card တစ်ခုလျှင် အများဆုံး ပုံ ၁၀ ပုံအထိ ထည့်နိုင်ပါသည်။',
+        toastLocalAudio: 'ဒီသီချင်းက ဒီဖုန်းထဲမှာပဲ ရှိပါတယ်။ တခြားဖုန်းမှာ ကြားစေချင်ရင် MP3 ကို GitHub repo ထဲ တင်ပြီး Audio Link ကွက်ထဲ ဖိုင်နာမည် (ဥပမာ song.mp3) ကို ရိုက်ထည့်ပါ။',
+        toastAudioUrlBad: 'ဒီ audio link ကို ဖွင့်မရပါဘူး။ ဖိုင်နာမည် / link ကို စစ်ကြည့်ပါ။',
+        toastLocalPhotos: 'တင်ထားတဲ့ ပုံတွေက ဒီဖုန်းထဲမှာပဲ ရှိပါတယ်။ တခြားဖုန်းမှာ မြင်စေချင်ရင် ပုံ link (https://…) ကို တိုက်ရိုက်ထည့်ပါ။'
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 2. STATE, HIGH-RES PHOTO PROCESSING & MULTI-TIER PERSISTENCE
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'crush_card_qr_v3_card';
+    const IDB_NAME = 'CrushCardQrStore';
+    const IDB_STORE = 'cards';
+
+    const state = {
+      cardId: 'card_' + Math.random().toString(36).slice(2, 10),
+      isRecipientMode: false,
+      lang: 'en',
+      templateId: 'velvet-rose',
+      melodyId: 'velvet-waltz',
+      slideDurationSec: 4.4,
+      slides: [
+        {
+          sampleId: 'sample-rose',
+          photoUrl: SAMPLE_PHOTOS[0].url,
+          caption: 'You are my favorite notification. ✨💖'
+        },
+        {
+          sampleId: 'sample-star',
+          photoUrl: SAMPLE_PHOTOS[1].url,
+          caption: 'Every day is better with you in it. 🌙💫'
+        },
+        {
+          sampleId: 'sample-sakura',
+          photoUrl: SAMPLE_PHOTOS[2].url,
+          caption: 'Warning: Looking at you causes butterflies. 🦋💘'
+        }
+      ],
+      activePhotoIdx: 0,
+      recipientIdx: 0,
+      previewIdx: 0,
+      customAudioUrl: '',
+      hostedAudioUrl: '',
+      uploadedAudioDataUrl: '',
+      audioDurationSec: 24,
+      trimStartSec: 0,
+      trimEndSec: 18,
+      audioLoop: true,
+      audioFade: true,
+      customBaseUrl: '',
+      isPlaying: false,
+      audioUnlocked: false,
+      usedFallbackStore: false
+    };
+
+    function openCardIdb() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) return resolve(null);
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    async function saveCardToLocalStore(record) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+      } catch {
+        // Ignore quota errors on localStorage when IndexedDB is used
+      }
+      const db = await openCardIdb();
+      if (db) {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(record);
+        } catch {
+          // Ignore IDB write error
+        }
+      }
+    }
+
+    async function loadCardFromLocalStore(targetId) {
+      let parsed = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) parsed = JSON.parse(raw);
+      } catch {
+        parsed = null;
+      }
+
+      const db = await openCardIdb();
+      if (db) {
+        const idbRecord = await new Promise((resolve) => {
+          try {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const store = tx.objectStore(IDB_STORE);
+            const req = targetId ? store.get(targetId) : store.getAll();
+            req.onsuccess = () => {
+              if (targetId) resolve(req.result || null);
+              else {
+                const list = Array.isArray(req.result) ? req.result : [];
+                resolve(list.length ? list[list.length - 1] : null);
+              }
+            };
+            req.onerror = () => resolve(null);
+          } catch {
+            resolve(null);
+          }
+        });
+        if (idbRecord) return idbRecord;
+      }
+
+      if (parsed && (!targetId || parsed.id === targetId)) {
+        return parsed;
+      }
+      return null;
+    }
+
+    /**
+     * Resizes uploaded photos to crisp high-resolution (max 1024px) at 0.87 JPEG quality
+     * so portraits and moments stay sharp and unblurred while keeping multi-photo payloads manageable.
+     */
+    function processSharpPhotoFile(file, done) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 1024;
+          let width = img.width || 960;
+          let height = img.height || 720;
+          if (width > height) {
+            if (width > maxSide) {
+              height = Math.round((height * maxSide) / width);
+              width = maxSide;
+            }
+          } else if (height > maxSide) {
+            width = Math.round((width * maxSide) / height);
+            height = maxSide;
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, width, height);
+          done(canvas.toDataURL('image/jpeg', 0.87));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function buildSerializableCardRecord() {
+      return {
+        id: state.cardId,
+        t: state.templateId,
+        m: state.melodyId,
+        dur: state.slideDurationSec,
+        ts: state.trimStartSec,
+        te: state.trimEndSec,
+        ad: state.audioDurationSec,
+        lp: state.audioLoop ? 1 : 0,
+        fd: state.audioFade ? 1 : 0,
+        au: state.customAudioUrl || '',
+        ah: state.hostedAudioUrl || '',
+        aud: state.uploadedAudioDataUrl || '',
+        s: state.slides.slice(0, 10).map(sl => ({
+          sid: sl.sampleId || '',
+          u: sl.photoUrl,
+          h: sl.hosted || '',
+          c: sl.caption || ''
+        }))
+      };
+    }
+
+    function applyCardRecord(rec) {
+      if (!rec || typeof rec !== 'object') return;
+      if (rec.id) state.cardId = rec.id;
+      if (rec.t && TEMPLATES[rec.t]) state.templateId = rec.t;
+      if (rec.m && BUILTIN_MELODIES.some(x => x.id === rec.m)) state.melodyId = rec.m;
+      if (typeof rec.dur === 'number' && rec.dur >= 1.5 && rec.dur <= 15) state.slideDurationSec = rec.dur;
+      if (typeof rec.ad === 'number' && rec.ad > 0) state.audioDurationSec = rec.ad;
+      if (typeof rec.ts === 'number' && rec.ts >= 0) state.trimStartSec = rec.ts;
+      if (typeof rec.te === 'number' && rec.te > state.trimStartSec) state.trimEndSec = rec.te;
+      if (typeof rec.lp === 'number') state.audioLoop = rec.lp === 1;
+      if (typeof rec.fd === 'number') state.audioFade = rec.fd === 1;
+      if (typeof rec.au === 'string') state.customAudioUrl = rec.au;
+      if (typeof rec.ah === 'string') state.hostedAudioUrl = rec.ah;
+      if (typeof rec.aud === 'string') state.uploadedAudioDataUrl = rec.aud;
+
+      if (Array.isArray(rec.s) && rec.s.length > 0) {
+        state.slides = rec.s.slice(0, 10).map((item, idx) => {
+          const fallback = SAMPLE_PHOTOS[idx % SAMPLE_PHOTOS.length];
+          return {
+            sampleId: item.sid || '',
+            photoUrl: item.u || fallback.url,
+            hosted: item.h || '',
+            caption: item.c || ''
+          };
+        });
+      }
+    }
+
+    function encodeHashToken(obj) {
+      const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeHashToken(token) {
+      if (!token) return null;
+      if (token[0] === 'z') {
+        try { return decodeCompactCard(token); } catch { return null; }
+      }
+      try {
+        const b64 = token.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((token.length + 3) % 4);
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return JSON.parse(new TextDecoder().decode(bytes));
+      } catch {
+        return null;
+      }
+    }
+
+    // ---- GitHub auto-upload (token stays in this browser only) ----
+    const GH_KEY = 'crush_card_gh_cfg_v1';
+
+    function ghT(en, my) { return state.lang === 'my' ? my : en; }
+
+    function ghLoadCfg() {
+      try { return JSON.parse(localStorage.getItem(GH_KEY) || 'null') || {}; } catch { return {}; }
+    }
+
+    function ghCfg() {
+      const c = ghLoadCfg();
+      return c.token && c.owner && c.repo ? c : null;
+    }
+
+    function ghDetectRepo() {
+      try {
+        const u = new URL(getBasePageUrl());
+        const owner = u.hostname.endsWith('.github.io') ? u.hostname.split('.')[0] : '';
+        const seg = u.pathname.split('/').filter(Boolean)[0] || '';
+        const repo = seg && !/\.[a-z0-9]+$/i.test(seg) ? seg : (owner ? owner + '.github.io' : '');
+        return { owner, repo };
+      } catch { return { owner: '', repo: '' }; }
+    }
+
+    function ghSetStatus(msg, kind) {
+      const el = document.getElementById('gh-status-msg');
+      if (el) {
+        el.textContent = msg || '';
+        el.className = 'font-medium ' + (kind === 'err' ? 'text-rose-600' : kind === 'ok' ? 'text-emerald-600' : 'text-slate-600');
+      }
+      if (msg) showFeedbackMessage(msg);
+    }
+
+    function ghRefreshPill() {
+      const pill = document.getElementById('gh-status-pill');
+      if (!pill) return;
+      const c = ghCfg();
+      pill.textContent = c ? `Connected · ${c.owner}/${c.repo}` : 'Not connected';
+      pill.className = 'ml-auto text-[11px] font-semibold px-2.5 py-1 rounded-full border ' +
+        (c ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200');
+    }
+
+    function ghInitPanel() {
+      const c = ghLoadCfg();
+      const d = ghDetectRepo();
+      const o = document.getElementById('gh-owner');
+      const r = document.getElementById('gh-repo');
+      const t = document.getElementById('gh-token');
+      if (o) o.value = c.owner || d.owner;
+      if (r) r.value = c.repo || d.repo;
+      if (t && c.token) t.value = c.token;
+      ghRefreshPill();
+    }
+
+    async function ghConnect() {
+      const owner = (document.getElementById('gh-owner').value || '').trim();
+      const repo = (document.getElementById('gh-repo').value || '').trim();
+      const token = (document.getElementById('gh-token').value || '').trim();
+      if (!owner || !repo || !token) {
+        ghSetStatus(ghT('Fill in username, repo and token.', 'Username၊ repo နဲ့ token ကို ဖြည့်ပါ။'), 'err');
+        return;
+      }
+      ghSetStatus(ghT('Checking…', 'စစ်နေပါတယ်…'), '');
+      try {
+        const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, {
+          headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}` }
+        });
+        if (res.status === 401) throw new Error(ghT('Token is invalid or expired.', 'Token မမှန်ပါ / သက်တမ်းကုန်နေပါတယ်။'));
+        if (res.status === 404) throw new Error(ghT('Repo not found (check name, and that the token can access it).', 'Repo ရှာမတွေ့ပါ (နာမည်နဲ့ token ရဲ့ repo ခွင့်ပြုချက်ကို စစ်ပါ)။'));
+        if (!res.ok) throw new Error('GitHub error ' + res.status);
+        const data = await res.json();
+        if (data.permissions && data.permissions.push === false) {
+          throw new Error(ghT('Token cannot write. Set Contents: Read and write.', 'Token က ရေးခွင့်မရှိပါ။ Contents: Read and write ပေးပါ။'));
+        }
+        localStorage.setItem(GH_KEY, JSON.stringify({ owner, repo, token, branch: data.default_branch || 'main' }));
+        ghRefreshPill();
+        ghSetStatus(ghT('Connected ✅ Photos and music will upload automatically.', 'ချိတ်ဆက်ပြီးပါပြီ ✅ ပုံနဲ့ သီချင်း auto တင်ပေးပါမယ်။'), 'ok');
+      } catch (err) {
+        ghSetStatus((err && err.message) || String(err), 'err');
+      }
+    }
+
+    function ghDisconnect() {
+      try { localStorage.removeItem(GH_KEY); } catch {}
+      const t = document.getElementById('gh-token');
+      if (t) t.value = '';
+      ghRefreshPill();
+      ghSetStatus(ghT('Disconnected. Token removed from this device.', 'ဖြုတ်လိုက်ပါပြီ။ Token ကို ဒီစက်ထဲက ဖျက်ပြီးပါပြီ။'), 'ok');
+    }
+
+    // Uploads a data URL to <repo>/<folder>/<random>.<ext> and resolves to its public GitHub Pages URL.
+    async function ghUploadDataUrl(folder, ext, dataUrl) {
+      const c = ghCfg();
+      if (!c) throw new Error('not connected');
+      const b64 = String(dataUrl).split(',')[1] || '';
+      if (!b64) throw new Error('empty file');
+      const cleanExt = /^[a-z0-9]{2,5}$/i.test(ext) ? ext.toLowerCase() : 'bin';
+      const path = `${folder}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}.${cleanExt}`;
+      const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${path}`, {
+        method: 'PUT',
+        headers: {
+          Accept: 'application/vnd.github+json',
+          Authorization: `Bearer ${c.token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ message: `Crush Card upload ${path}`, content: b64, branch: c.branch || undefined })
+      });
+      if (!res.ok) {
+        let detail = '';
+        try { detail = (await res.json()).message || ''; } catch {}
+        throw new Error(`GitHub ${res.status}${detail ? ': ' + detail : ''}`);
+      }
+      return assetBaseDir() + path;
+    }
+
+    // Files hosted next to this page (e.g. song.mp3 in the same GitHub repo) can be typed as a plain
+    // filename; they are resolved against the page folder, and stay tiny inside the share link.
+    function assetBaseDir() {
+      const b = getBasePageUrl();
+      return b.slice(0, b.lastIndexOf('/') + 1);
+    }
+
+    function resolveAssetUrl(v) {
+      v = (v || '').trim();
+      if (!v) return '';
+      if (/^https?:\/\//i.test(v)) return v;
+      if (/^[^\s:?#]+\.(mp3|m4a|aac|wav|ogg|opus|jpg|jpeg|png|webp|gif)$/i.test(v)) {
+        try { return new URL(encodeURI(v.replace(/^\.?\//, '')), assetBaseDir()).href; } catch { return ''; }
+      }
+      return '';
+    }
+
+    function packAsset(url) {
+      const dir = assetBaseDir();
+      return url.startsWith(dir) && url.length > dir.length ? 'r' + b64uText(url.slice(dir.length)) : 'h' + b64uText(url);
+    }
+
+    function unpackAsset(tok) {
+      const body = unb64uText(tok.slice(1));
+      return tok[0] === 'r' ? new URL(body, assetBaseDir()).href : body;
+    }
+
+    // ---- Compact share format (tiny links => small, easy-to-scan QR codes) ----
+    // z<t>.<m>.<dur*10>.<start*10>.<end*10>.<flags>*<photo>,<caption>~<photo>,<caption>...*<audioUrl>
+    // photo: s<sampleIndex> | u<base64url(imageUrl)>      caption: p<presetIndex> | c<base64url(text)> | (empty)
+    function b64uText(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function unb64uText(tok) {
+      const b64 = tok.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((tok.length + 3) % 4);
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function encodeCompactCard(rec) {
+      const tIdx = Math.max(0, Object.keys(TEMPLATES).indexOf(rec.t));
+      const mIdx = Math.max(0, BUILTIN_MELODIES.findIndex(x => x.id === rec.m));
+      const flags = (rec.lp ? 1 : 0) | (rec.fd ? 2 : 0);
+      const head = [tIdx, mIdx, Math.round(rec.dur * 10), Math.round(rec.ts * 10), Math.round(rec.te * 10), flags].join('.');
+      const slides = rec.s.map(it => {
+        const sIdx = SAMPLE_PHOTOS.findIndex(sp => sp.id === it.sid);
+        let photo;
+        if (it.sid && sIdx >= 0) photo = 's' + sIdx;
+        else if (it.h && /^https?:\/\//i.test(it.h)) photo = 'u' + packAsset(it.h);
+        else if (/^https?:\/\//i.test(it.u)) photo = 'u' + packAsset(it.u);
+        else photo = 's' + 0; // uploaded device-only photo: cannot travel inside a link
+        const pIdx = CRUSH_PRESETS.indexOf(it.c);
+        let cap = '';
+        if (pIdx >= 0) cap = 'p' + pIdx;
+        else if (it.c) cap = 'c' + b64uText(it.c);
+        return photo + ',' + cap;
+      }).join('~');
+      const audioSrc = rec.au || rec.ah || '';
+      const audio = /^https?:\/\//i.test(audioSrc) ? packAsset(audioSrc) : '';
+      return 'z' + head + '*' + slides + (audio ? '*' + audio : '');
+    }
+
+    function decodeCompactCard(token) {
+      const parts = token.slice(1).split('*');
+      const h = (parts[0] || '').split('.').map(Number);
+      const tKeys = Object.keys(TEMPLATES);
+      const out = {
+        compact: true,
+        t: tKeys[h[0]] || tKeys[0],
+        m: (BUILTIN_MELODIES[h[1]] || BUILTIN_MELODIES[0]).id,
+        dur: h[2] / 10,
+        ts: h[3] / 10,
+        te: h[4] / 10,
+        lp: h[5] & 1,
+        fd: (h[5] & 2) ? 1 : 0,
+        s: []
+      };
+      if (parts[2]) out.au = unpackAsset(parts[2]);
+      out.s = (parts[1] || '').split('~').filter(Boolean).slice(0, 10).map(item => {
+        const [photo, cap = ''] = item.split(',');
+        const o = {};
+        if (photo[0] === 's') {
+          const sp = SAMPLE_PHOTOS[Number(photo.slice(1))] || SAMPLE_PHOTOS[0];
+          o.sid = sp.id;
+        } else if (photo[0] === 'u') {
+          o.u = unpackAsset(photo.slice(1));
+        }
+        if (cap[0] === 'p') o.c = CRUSH_PRESETS[Number(cap.slice(1))] || '';
+        else if (cap[0] === 'c') o.c = unb64uText(cap.slice(1));
+        else o.c = '';
+        return o;
+      });
+      return out;
+    }
+
+    function getBasePageUrl() {
+      if (state.customBaseUrl && /^https?:\/\//i.test(state.customBaseUrl.trim())) {
+        return state.customBaseUrl.trim().split('#')[0];
+      }
+      const clean = window.location.href.split('#')[0].split('?')[0];
+      return /^https?:\/\//i.test(clean) ? clean : 'https://rat48557-wq.github.io/Love/';
+    }
+
+    function buildRecipientUrlAndPersist() {
+      const rec = buildSerializableCardRecord();
+      saveCardToLocalStore(rec);
+
+      const base = getBasePageUrl();
+      const pill = document.getElementById('studio-qr-status-pill');
+      const inlineUrl = `${base}#v=${encodeCompactCard(rec)}`;
+
+      // Keep the QR small & easy to scan: the compact link is normally ~70-100 bytes.
+      // Very long custom captions would make the QR dense, so then fall back to a short pointer link.
+      if (QrMatrixEngine.byteLength(inlineUrl) <= 220) {
+        state.usedFallbackStore = false;
+        if (pill) {
+          pill.textContent = UI_TEXT[state.lang].qrPillOk;
+          pill.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+        }
+        return inlineUrl;
+      }
+
+      state.usedFallbackStore = true;
+      const pointerToken = encodeHashToken({ id: rec.id, t: rec.t, m: rec.m, ts: rec.ts, te: rec.te, lp: rec.lp, fd: rec.fd });
+      if (pill) {
+        pill.textContent = UI_TEXT[state.lang].qrPillStored;
+        pill.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
+      }
+      return `${base}?v=${pointerToken}#v=${pointerToken}`;
+    }
+
+    async function resolveInitialRouting() {
+      const params = new URLSearchParams(window.location.search);
+      const hash = window.location.hash || '';
+      const hasHashV = hash.startsWith('#v=');
+      const hasQueryV = params.has('v');
+
+      if (!hasHashV && !hasQueryV) {
+        state.isRecipientMode = false;
+        const saved = await loadCardFromLocalStore(null);
+        if (saved) applyCardRecord(saved);
+        return;
+      }
+
+      state.isRecipientMode = true;
+      const rawToken = hasHashV ? hash.slice(3) : (params.get('v') || '');
+      const decoded = decodeHashToken(rawToken);
+      const savedById = decoded && decoded.id ? await loadCardFromLocalStore(decoded.id) : (decoded && decoded.compact ? null : await loadCardFromLocalStore(null));
+
+      if (savedById) {
+        applyCardRecord(savedById);
+      }
+      if (decoded) {
+        if (decoded.t && TEMPLATES[decoded.t]) state.templateId = decoded.t;
+        if (decoded.m && BUILTIN_MELODIES.some(x => x.id === decoded.m)) state.melodyId = decoded.m;
+        if (typeof decoded.dur === 'number' && decoded.dur >= 1.5 && decoded.dur <= 15) state.slideDurationSec = decoded.dur;
+        if (decoded.compact && decoded.te > state.audioDurationSec) state.audioDurationSec = decoded.te;
+        if (typeof decoded.ts === 'number') state.trimStartSec = decoded.ts;
+        if (typeof decoded.te === 'number' && decoded.te > state.trimStartSec) state.trimEndSec = decoded.te;
+        if (typeof decoded.lp === 'number') state.audioLoop = decoded.lp === 1;
+        if (typeof decoded.fd === 'number') state.audioFade = decoded.fd === 1;
+        if (typeof decoded.au === 'string' && decoded.au) state.customAudioUrl = decoded.au;
+
+        if (Array.isArray(decoded.s) && decoded.s.length > 0 && !savedById) {
+          state.slides = decoded.s.slice(0, 10).map((it, i) => {
+            const sample = SAMPLE_PHOTOS.find(sp => sp.id === it.sid) || SAMPLE_PHOTOS[i % SAMPLE_PHOTOS.length];
+            const url = (it.u && /^https?:\/\//i.test(it.u)) ? it.u : sample.url;
+            return { sampleId: it.sid || sample.id, photoUrl: url, caption: it.c || '' };
+          });
+        }
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 3. REAL REED-SOLOMON QR CODE MATRIX GENERATOR (VERSIONS 1..40, EC L)
+     * =========================================================================
+     */
+    const QrMatrixEngine = (() => {
+      // Full QR generator: byte mode, EC level L, versions 1..40, automatic mask selection.
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      let val = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = val;
+        LOG[val] = i;
+        val <<= 1;
+        if (val & 0x100) val ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      const gfMul = (a, b) => (a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]]);
+
+      function polyMul(p, q) {
+        const out = new Uint8Array(p.length + q.length - 1);
+        for (let i = 0; i < p.length; i++) {
+          for (let j = 0; j < q.length; j++) out[i + j] ^= gfMul(p[i], q[j]);
+        }
+        return out;
+      }
+
+      function computeReedSolomon(data, ecLen) {
+        let gen = new Uint8Array([1]);
+        for (let i = 0; i < ecLen; i++) gen = polyMul(gen, new Uint8Array([1, EXP[i]]));
+        const rem = new Uint8Array(ecLen);
+        for (let i = 0; i < data.length; i++) {
+          const factor = data[i] ^ rem[0];
+          for (let j = 0; j < ecLen - 1; j++) rem[j] = rem[j + 1];
+          rem[ecLen - 1] = 0;
+          if (factor !== 0) {
+            for (let j = 0; j < ecLen; j++) rem[j] ^= gfMul(gen[j + 1], factor);
+          }
+        }
+        return Array.from(rem);
+      }
+
+      // EC level L tables, index = version (1..40)
+      const ECC_PER_BLOCK = [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30];
+      const NUM_BLOCKS = [-1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25];
+
+      function rawDataModules(ver) {
+        let r = (16 * ver + 128) * ver + 64;
+        if (ver >= 2) {
+          const na = Math.floor(ver / 7) + 2;
+          r -= (25 * na - 10) * na - 55;
+          if (ver >= 7) r -= 36;
+        }
+        return r;
+      }
+
+      function dataCodewordCount(ver) {
+        return Math.floor(rawDataModules(ver) / 8) - ECC_PER_BLOCK[ver] * NUM_BLOCKS[ver];
+      }
+
+      function alignPositions(ver) {
+        if (ver === 1) return [];
+        const n = Math.floor(ver / 7) + 2;
+        const size = ver * 4 + 17;
+        const step = ver === 32 ? 26 : Math.ceil((ver * 4 + 4) / (n * 2 - 2)) * 2;
+        const res = [6];
+        for (let pos = size - 7; res.length < n; pos -= step) res.splice(1, 0, pos);
+        return res;
+      }
+
+      function encodeCodewords(bytes, ver) {
+        const countBits = ver >= 10 ? 16 : 8;
+        const bits = [];
+        const push = (num, len) => { for (let i = len - 1; i >= 0; i--) bits.push((num >>> i) & 1); };
+        push(0b0100, 4);
+        push(bytes.length, countBits);
+        for (const b of bytes) push(b, 8);
+        const capBits = dataCodewordCount(ver) * 8;
+        push(0, Math.min(4, capBits - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+        const data = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let w = 0;
+          for (let j = 0; j < 8; j++) w = (w << 1) | bits[i + j];
+          data.push(w);
+        }
+        for (let p = 0xec; data.length < dataCodewordCount(ver); p ^= 0xec ^ 0x11) data.push(p);
+
+        const nb = NUM_BLOCKS[ver];
+        const eccLen = ECC_PER_BLOCK[ver];
+        const raw = Math.floor(rawDataModules(ver) / 8);
+        const numShort = nb - (raw % nb);
+        const shortLen = Math.floor(raw / nb);
+        const blocks = [];
+        for (let i = 0, k = 0; i < nb; i++) {
+          const dat = data.slice(k, k + shortLen - eccLen + (i < numShort ? 0 : 1));
+          k += dat.length;
+          const ecc = computeReedSolomon(new Uint8Array(dat), eccLen);
+          if (i < numShort) dat.push(0);
+          blocks.push(dat.concat(ecc));
+        }
+        const out = [];
+        for (let i = 0; i < blocks[0].length; i++) {
+          for (let j = 0; j < nb; j++) {
+            if (i !== shortLen - eccLen || j >= numShort) out.push(blocks[j][i]);
+          }
+        }
+        return out;
+      }
+
+      function buildMatrix(ver, codewords) {
+        const N = ver * 4 + 17;
+        const mod = Array.from({ length: N }, () => Array(N).fill(false));
+        const fn = Array.from({ length: N }, () => Array(N).fill(false));
+        const setFn = (r, c, dark) => { mod[r][c] = dark; fn[r][c] = true; };
+
+        for (let i = 0; i < N; i++) { setFn(6, i, i % 2 === 0); setFn(i, 6, i % 2 === 0); }
+
+        const finder = (cr, cc) => {
+          for (let dr = -4; dr <= 4; dr++) {
+            for (let dc = -4; dc <= 4; dc++) {
+              const r = cr + dr, c = cc + dc;
+              if (r < 0 || r >= N || c < 0 || c >= N) continue;
+              const dist = Math.max(Math.abs(dr), Math.abs(dc));
+              setFn(r, c, dist !== 2 && dist !== 4);
+            }
+          }
+        };
+        finder(3, 3); finder(3, N - 4); finder(N - 4, 3);
+
+        const ap = alignPositions(ver);
+        for (let i = 0; i < ap.length; i++) {
+          for (let j = 0; j < ap.length; j++) {
+            if ((i === 0 && j === 0) || (i === 0 && j === ap.length - 1) || (i === ap.length - 1 && j === 0)) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                setFn(ap[i] + dr, ap[j] + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+              }
+            }
+          }
+        }
+
+        const drawFormat = (mask) => {
+          const data = (1 << 3) | mask; // EC level L = 01
+          let rem = data;
+          for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+          const bits = ((data << 10) | rem) ^ 0x5412;
+          const bit = (i) => ((bits >>> i) & 1) !== 0;
+          for (let i = 0; i <= 5; i++) setFn(i, 8, bit(i));
+          setFn(7, 8, bit(6));
+          setFn(8, 8, bit(7));
+          setFn(8, 7, bit(8));
+          for (let i = 9; i < 15; i++) setFn(8, 14 - i, bit(i));
+          for (let i = 0; i < 8; i++) setFn(8, N - 1 - i, bit(i));
+          for (let i = 8; i < 15; i++) setFn(N - 15 + i, 8, bit(i));
+          setFn(N - 8, 8, true);
+        };
+        drawFormat(0);
+
+        if (ver >= 7) {
+          let rem = ver;
+          for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+          const bits = (ver << 12) | rem;
+          for (let i = 0; i < 18; i++) {
+            const dark = ((bits >>> i) & 1) !== 0;
+            const a = N - 11 + (i % 3);
+            const b = Math.floor(i / 3);
+            setFn(b, a, dark);
+            setFn(a, b, dark);
+          }
+        }
+
+        // Zig-zag data placement
+        let idx = 0;
+        const totalBits = codewords.length * 8;
+        for (let right = N - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          for (let v = 0; v < N; v++) {
+            for (let j = 0; j < 2; j++) {
+              const c = right - j;
+              const upward = ((right + 1) & 2) === 0;
+              const r = upward ? N - 1 - v : v;
+              if (!fn[r][c] && idx < totalBits) {
+                mod[r][c] = ((codewords[idx >>> 3] >>> (7 - (idx & 7))) & 1) !== 0;
+                idx++;
+              }
+            }
+          }
+        }
+
+        const maskFns = [
+          (r, c) => (r + c) % 2 === 0,
+          (r, c) => r % 2 === 0,
+          (r, c) => c % 3 === 0,
+          (r, c) => (r + c) % 3 === 0,
+          (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+          (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+          (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+          (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0
+        ];
+        const applyMask = (m) => {
+          for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!fn[r][c] && maskFns[m](r, c)) mod[r][c] = !mod[r][c];
+        };
+
+        const penalty = () => {
+          let p = 0;
+          const lines = [];
+          for (let r = 0; r < N; r++) lines.push(mod[r].slice());
+          for (let c = 0; c < N; c++) lines.push(mod.map(row => row[c]));
+          for (const line of lines) {
+            let run = 1;
+            for (let i = 1; i <= N; i++) {
+              if (i < N && line[i] === line[i - 1]) run++;
+              else { if (run >= 5) p += run - 2; run = 1; }
+            }
+            const s = line.map(b => (b ? '1' : '0')).join('');
+            const re = /1011101(?=0000)|(?<=0000)1011101/g;
+            p += (s.match(re) || []).length * 40;
+          }
+          for (let r = 0; r < N - 1; r++) {
+            for (let c = 0; c < N - 1; c++) {
+              const v0 = mod[r][c];
+              if (v0 === mod[r][c + 1] && v0 === mod[r + 1][c] && v0 === mod[r + 1][c + 1]) p += 3;
+            }
+          }
+          let dark = 0;
+          for (const row of mod) for (const b of row) if (b) dark++;
+          p += Math.floor(Math.abs(dark * 20 - N * N * 10) / (N * N)) * 10;
+          return p;
+        };
+
+        let best = 0, bestPen = Infinity;
+        for (let m = 0; m < 8; m++) {
+          applyMask(m);
+          drawFormat(m);
+          const p = penalty();
+          if (p < bestPen) { bestPen = p; best = m; }
+          applyMask(m); // undo (XOR)
+        }
+        applyMask(best);
+        drawFormat(best);
+        return { mod, N };
+      }
+
+      function buildQrSvg(text, px = 264) {
+        const bytes = Array.from(new TextEncoder().encode(text));
+        let ver = 0;
+        for (let v = 1; v <= 40; v++) {
+          const cb = v >= 10 ? 16 : 8;
+          if (4 + cb + bytes.length * 8 <= dataCodewordCount(v) * 8) { ver = v; break; }
+        }
+        if (!ver) return null; // too long for a QR code
+        const { mod, N } = buildMatrix(ver, encodeCodewords(bytes, ver));
+        const quiet = 4;
+        const dim = N + quiet * 2;
+        let path = '';
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (mod[r][c]) path += `M${c + quiet} ${r + quiet}h1v1h-1z`;
+          }
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" width="${px}" height="${px}" shape-rendering="crispEdges"><rect width="${dim}" height="${dim}" fill="#ffffff"/><path d="${path}" fill="#111827"/></svg>`;
+      }
+
+      function byteLength(text) { return new TextEncoder().encode(text).length; }
+
+      return { buildQrSvg, byteLength };
+    })();
+
+    /**
+     * =========================================================================
+     * 4. AUDIO TRIMMER / CUT EDITOR + AUTO-PLAY & FIRST-TOUCH UNLOCK
+     * =========================================================================
+     */
+    let synthCtx = null;
+    let synthGain = null;
+    let synthTimer = null;
+    let synthCursorSec = 0;
+    let synthStepCounter = 0;
+    let htmlAudioPlayer = null;
+    let cutBoundaryTimer = null;
+    let playheadInterval = null;
+
+    function ensureAudioContext() {
+      if (!synthCtx) {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return null;
+        synthCtx = new AudioCtor();
+        synthGain = synthCtx.createGain();
+        synthGain.gain.setValueAtTime(0.22, synthCtx.currentTime);
+        synthGain.connect(synthCtx.destination);
+      }
+      return synthCtx;
+    }
+
+    function playSynthTone(freq, durSec, waveType, ampScale) {
+      const ctx = ensureAudioContext();
+      if (!ctx || ctx.state !== 'running') return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+      osc.type = waveType;
+      osc.frequency.setValueAtTime(freq, now);
+
+      const peak = Math.max(0.001, 0.25 * ampScale);
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.exponentialRampToValueAtTime(peak, now + 0.04);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
+
+      osc.connect(env);
+      env.connect(synthGain);
+      osc.start(now);
+      osc.stop(now + durSec + 0.03);
+    }
+
+    function stopCutAudio() {
+      state.isPlaying = false;
+      if (synthTimer) {
+        clearInterval(synthTimer);
+        synthTimer = null;
+      }
+      if (cutBoundaryTimer) {
+        clearTimeout(cutBoundaryTimer);
+        cutBoundaryTimer = null;
+      }
+      if (playheadInterval) {
+        clearInterval(playheadInterval);
+        playheadInterval = null;
+      }
+      if (htmlAudioPlayer) {
+        htmlAudioPlayer.pause();
+      }
+      const marker = document.getElementById('trim-playhead-marker');
+      if (marker) marker.classList.add('hidden');
+      if (typeof syncMusicButton === 'function') syncMusicButton();
+    }
+
+    function startPlayheadTracking() {
+      if (playheadInterval) clearInterval(playheadInterval);
+      const marker = document.getElementById('trim-playhead-marker');
+      const maxSec = Math.max(1, state.audioDurationSec);
+      if (marker) marker.classList.remove('hidden');
+
+      playheadInterval = setInterval(() => {
+        if (!state.isPlaying) return;
+        let curPos = synthCursorSec;
+        if (htmlAudioPlayer && !htmlAudioPlayer.paused) {
+          curPos = htmlAudioPlayer.currentTime;
+        }
+        const pct = Math.max(0, Math.min(100, (curPos / maxSec) * 100));
+        if (marker) marker.style.left = `${pct}%`;
+      }, 90);
+    }
+
+    function startTrimmedAudioPlayback(fromStartCut = true) {
+      stopCutAudio();
+      const startSec = Math.max(0, state.trimStartSec);
+      const endSec = Math.max(startSec + 0.5, state.trimEndSec);
+      const segDurationMs = Math.max(500, (endSec - startSec) * 1000);
+      const externalSrc = state.uploadedAudioDataUrl || (state.customAudioUrl && /^https?:\/\//i.test(state.customAudioUrl) ? state.customAudioUrl : '');
+
+      if (externalSrc) {
+        if (!htmlAudioPlayer) {
+          htmlAudioPlayer = new Audio();
+          htmlAudioPlayer.addEventListener('error', () => stopCutAudio());
+        }
+        if (htmlAudioPlayer.src !== externalSrc) {
+          htmlAudioPlayer.src = externalSrc;
+        }
+
+        const beginSegment = () => {
+          if (fromStartCut) {
+            try { htmlAudioPlayer.currentTime = startSec; } catch {}
+          }
+          htmlAudioPlayer.volume = state.audioFade ? 0.05 : 0.9;
+          htmlAudioPlayer.play().then(() => {
+            state.isPlaying = true;
+            state.audioUnlocked = true;
+            startPlayheadTracking();
+
+            if (state.audioFade) {
+              setTimeout(() => {
+                if (state.isPlaying && htmlAudioPlayer) htmlAudioPlayer.volume = 0.9;
+              }, 350);
+            }
+
+            cutBoundaryTimer = setTimeout(() => {
+              if (!state.isPlaying) return;
+              if (state.audioLoop) {
+                startTrimmedAudioPlayback(true);
+              } else {
+                stopCutAudio();
+              }
+            }, segDurationMs);
+          }).catch(() => {
+            state.isPlaying = false;
+            state.audioUnlocked = false;
+          });
+        };
+
+        if (htmlAudioPlayer.readyState >= 1) {
+          beginSegment();
+        } else {
+          htmlAudioPlayer.addEventListener('loadedmetadata', beginSegment, { once: true });
+          htmlAudioPlayer.load();
+        }
+        return;
+      }
+
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+
+      const launchSynth = () => {
+        const melody = BUILTIN_MELODIES.find(m => m.id === state.melodyId) || BUILTIN_MELODIES[0];
+        const stepMs = Math.round((60 / melody.bpm / 2) * 1000);
+        const stepSec = stepMs / 1000;
+        synthCursorSec = fromStartCut ? startSec : Math.max(startSec, synthCursorSec);
+        synthStepCounter = Math.floor(synthCursorSec / stepSec);
+
+        state.isPlaying = true;
+        state.audioUnlocked = true;
+        startPlayheadTracking();
+
+        const tick = () => {
+          if (!state.isPlaying) return;
+          if (synthCursorSec >= endSec) {
+            if (state.audioLoop) {
+              synthCursorSec = startSec;
+              synthStepCounter = Math.floor(startSec / stepSec);
+            } else {
+              stopCutAudio();
+              return;
+            }
+          }
+
+          const chord = melody.chords[Math.floor(synthStepCounter / 8) % melody.chords.length];
+          const beatIdx = synthStepCounter % 8;
+          let fadeFactor = 1.0;
+          if (state.audioFade) {
+            const intoCut = synthCursorSec - startSec;
+            const beforeEnd = endSec - synthCursorSec;
+            if (intoCut < 0.8) fadeFactor = Math.max(0.15, intoCut / 0.8);
+            else if (beforeEnd < 0.8) fadeFactor = Math.max(0.15, beforeEnd / 0.8);
+          }
+
+          if (beatIdx === 0) {
+            playSynthTone(chord[0] * 0.5, stepSec * 5.5, 'sine', 0.8 * fadeFactor);
+          }
+          const arp = [0, 1, 2, 3, 2, 1, 3, 2];
+          playSynthTone(chord[arp[beatIdx]], stepSec * 1.9, melody.wave, 0.68 * fadeFactor);
+
+          synthCursorSec += stepSec;
+          synthStepCounter += 1;
+        };
+
+        tick();
+        synthTimer = setInterval(tick, stepMs);
+      };
+
+      if (ctx.state === 'suspended') {
+        ctx.resume().then(() => {
+          if (ctx.state === 'running') launchSynth();
+          else {
+            state.isPlaying = false;
+            state.audioUnlocked = false;
+          }
+        }).catch(() => {
+          state.isPlaying = false;
+          state.audioUnlocked = false;
+        });
+      } else {
+        launchSynth();
+      }
+    }
+
+    function previewCutSegment() {
+      startTrimmedAudioPlayback(true);
+    }
+
+    function setTrimRange(newStart, newEnd) {
+      const maxBound = Math.max(5, state.audioDurationSec);
+      let s = Math.max(0, Math.min(maxBound - 0.5, Number(newStart) || 0));
+      let e = Math.max(s + 0.5, Math.min(maxBound, Number(newEnd) || (s + 5)));
+      state.trimStartSec = Math.round(s * 10) / 10;
+      state.trimEndSec = Math.round(e * 10) / 10;
+      renderTrimmerUi();
+      refreshShareAndQr();
+    }
+
+    function renderTrimmerUi() {
+      const t = UI_TEXT[state.lang];
+      const maxBound = Math.max(5, state.audioDurationSec);
+
+      const sRange = document.getElementById('trim-start-range');
+      const eRange = document.getElementById('trim-end-range');
+      const sNum = document.getElementById('trim-start-num');
+      const eNum = document.getElementById('trim-end-num');
+
+      if (sRange) {
+        sRange.max = String(maxBound);
+        sRange.value = String(state.trimStartSec);
+      }
+      if (eRange) {
+        eRange.max = String(maxBound);
+        eRange.value = String(state.trimEndSec);
+      }
+      if (sNum) {
+        sNum.max = String(maxBound);
+        sNum.value = String(state.trimStartSec);
+      }
+      if (eNum) {
+        eNum.max = String(maxBound);
+        eNum.value = String(state.trimEndSec);
+      }
+
+      const winLbl = document.getElementById('ui-trim-window-label');
+      const durLbl = document.getElementById('ui-trim-dur-label');
+      if (winLbl) winLbl.textContent = t.trimWindow(state.trimStartSec, state.trimEndSec);
+      if (durLbl) durLbl.textContent = t.trimDur(Math.max(0.5, state.trimEndSec - state.trimStartSec));
+
+      const bar = document.getElementById('trim-active-bar');
+      if (bar) {
+        const leftPct = Math.max(0, Math.min(98, (state.trimStartSec / maxBound) * 100));
+        const widthPct = Math.max(2, Math.min(100 - leftPct, ((state.trimEndSec - state.trimStartSec) / maxBound) * 100));
+        bar.style.left = `${leftPct}%`;
+        bar.style.width = `${widthPct}%`;
+      }
+
+      const chkLoop = document.getElementById('chk-audio-loop');
+      const chkFade = document.getElementById('chk-audio-fade');
+      if (chkLoop) chkLoop.checked = state.audioLoop;
+      if (chkFade) chkFade.checked = state.audioFade;
+    }
+
+    function syncMusicButton() {
+      const btn = document.getElementById('recipient-music-btn');
+      const lbl = document.getElementById('recipient-music-label');
+      if (!btn) return;
+      if (lbl) lbl.textContent = state.lang === 'my' ? 'သီချင်းဖွင့်ရန် နှိပ်ပါ' : 'Tap to play music';
+      btn.classList.toggle('hidden', !state.isRecipientMode || state.isPlaying);
+    }
+
+    function scheduleMusicBtnSync() {
+      setTimeout(syncMusicButton, 300);
+      setTimeout(syncMusicButton, 1200);
+    }
+
+    function armFirstTouchAutoplayUnlock() {
+      if (armFirstTouchAutoplayUnlock._armed) { syncMusicButton(); return; }
+      armFirstTouchAutoplayUnlock._armed = true;
+      // Browsers only allow sound after a real activating gesture (click / touchend / pointerup / key).
+      // pointerdown & touchstart do NOT count on Android Chrome, so they are not used here.
+      const events = ['click', 'touchend', 'pointerup', 'keydown'];
+      const unlock = () => {
+        if (!state.isPlaying) startTrimmedAudioPlayback(true);
+        setTimeout(() => {
+          syncMusicButton();
+          if (state.isPlaying) {
+            events.forEach(ev => window.removeEventListener(ev, unlock));
+            armFirstTouchAutoplayUnlock._armed = false;
+          }
+        }, 600);
+      };
+      events.forEach(ev => window.addEventListener(ev, unlock, { passive: true }));
+      syncMusicButton();
+      setTimeout(syncMusicButton, 800);
+    }
+
+    /**
+     * =========================================================================
+     * 5. FALLING EFFECTS, SHOOTING STARS & AUTO-SLIDESHOW ENGINE
+     * =========================================================================
+     */
+    let starfieldRaf = null;
+    let recipientTimer = null;
+    let previewTimer = null;
+
+    function stopShootingStarCanvas() {
+      if (starfieldRaf) {
+        cancelAnimationFrame(starfieldRaf);
+        starfieldRaf = null;
+      }
+      const c = document.getElementById('starfield-canvas');
+      if (c) c.classList.add('hidden');
+    }
+
+    function startShootingStarCanvas() {
+      const canvas = document.getElementById('starfield-canvas');
+      if (!canvas) return;
+      canvas.classList.remove('hidden');
+      const ctx = canvas.getContext('2d');
+
+      const setSize = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      };
+      setSize();
+
+      const stars = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.8 + 0.4,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.015 + Math.random() * 0.03
+      }));
+
+      const meteors = [];
+      let lastMeteorAt = 0;
+
+      const draw = (now) => {
+        if (state.templateId !== 'starlit-dream') {
+          stopShootingStarCanvas();
+          return;
+        }
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (const st of stars) {
+          st.phase += st.speed;
+          const alpha = 0.25 + 0.75 * ((Math.sin(st.phase) + 1) / 2);
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(224, 231, 255, ${alpha.toFixed(2)})`;
+          ctx.fill();
+        }
+
+        if (now - lastMeteorAt > 1700) {
+          lastMeteorAt = now;
+          meteors.push({
+            x: Math.random() * canvas.width * 0.85,
+            y: Math.random() * canvas.height * 0.3,
+            vx: 8.5 + Math.random() * 3.5,
+            vy: 4.5 + Math.random() * 2.5,
+            alpha: 1.0
+          });
+        }
+
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          const m = meteors[i];
+          const grad = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 11, m.y - m.vy * 11);
+          grad.addColorStop(0, `rgba(255, 255, 255, ${m.alpha})`);
+          grad.addColorStop(0.5, `rgba(165, 180, 252, ${m.alpha * 0.6})`);
+          grad.addColorStop(1, 'rgba(165, 180, 252, 0)');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(m.x - m.vx * 11, m.y - m.vy * 11);
+          ctx.stroke();
+
+          m.x += m.vx;
+          m.y += m.vy;
+          m.alpha -= 0.024;
+          if (m.alpha <= 0) meteors.splice(i, 1);
+        }
+
+        starfieldRaf = requestAnimationFrame(draw);
+      };
+
+      if (starfieldRaf) cancelAnimationFrame(starfieldRaf);
+      starfieldRaf = requestAnimationFrame(draw);
+    }
+
+    function applyTemplateVisuals() {
+      const tpl = TEMPLATES[state.templateId] || TEMPLATES['velvet-rose'];
+      document.body.className = `${tpl.bodyClass} antialiased selection:bg-rose-300 selection:text-rose-950`;
+      document.documentElement.style.setProperty('--slide-dur', `${state.slideDurationSec}s`);
+
+      if (tpl.id === 'starlit-dream') {
+        startShootingStarCanvas();
+      } else {
+        stopShootingStarCanvas();
+      }
+
+      const bokehBox = document.getElementById('bokeh-rays-layer');
+      if (bokehBox) {
+        bokehBox.innerHTML = '';
+        if (tpl.id === 'velvet-rose') {
+          const specs = [
+            { w: 260, h: 260, top: '8%', left: '10%', bg: 'rgba(251, 191, 36, 0.22)', delay: '0s' },
+            { w: 320, h: 320, top: '55%', left: '72%', bg: 'rgba(244, 63, 94, 0.25)', delay: '-3s' }
+          ];
+          for (const sp of specs) {
+            const d = document.createElement('div');
+            d.className = 'bokeh-ray';
+            d.style.width = `${sp.w}px`;
+            d.style.height = `${sp.h}px`;
+            d.style.top = sp.top;
+            d.style.left = sp.left;
+            d.style.background = sp.bg;
+            d.style.animationDelay = sp.delay;
+            bokehBox.appendChild(d);
+          }
+        }
+      }
+
+      const fallLayer = document.getElementById('falling-particles-layer');
+      if (fallLayer) {
+        fallLayer.innerHTML = '';
+        const count = state.isRecipientMode ? 22 : 14;
+        for (let i = 0; i < count; i++) {
+          const item = document.createElement('span');
+          item.className = 'falling-item';
+          item.textContent = tpl.fallingGlyphs[i % tpl.fallingGlyphs.length];
+          item.style.left = `${(i * 4.7 + 2) % 96}%`;
+          item.style.fontSize = `${15 + (i % 4) * 4}px`;
+          item.style.animationDuration = `${7.5 + (i % 5) * 2.1}s`;
+          item.style.animationDelay = `${-(i * 1.25)}s`;
+          fallLayer.appendChild(item);
+        }
+      }
+    }
+
+    function spawnSlideBurst(anchorEl) {
+      if (!anchorEl) return;
+      const rect = anchorEl.getBoundingClientRect();
+      const tpl = TEMPLATES[state.templateId] || TEMPLATES['velvet-rose'];
+      for (let i = 0; i < 6; i++) {
+        const p = document.createElement('span');
+        p.className = 'burst-particle';
+        p.textContent = tpl.fallingGlyphs[i % tpl.fallingGlyphs.length];
+        const angle = -Math.PI * 0.85 + (i / 5) * (Math.PI * 0.7);
+        const dist = 50 + Math.random() * 40;
+        p.style.left = `${rect.left + rect.width * 0.5}px`;
+        p.style.top = `${rect.top + rect.height * 0.55}px`;
+        p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        p.style.setProperty('--dy', `${Math.sin(angle) * dist - 28}px`);
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 1150);
+      }
+    }
+
+    function fillStoryBars(containerId, count, activeIndex) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      box.style.gridTemplateColumns = `repeat(${Math.max(1, count)}, minmax(0, 1fr))`;
+      box.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const bar = document.createElement('div');
+        bar.className = 'h-1 rounded-full bg-current/20 overflow-hidden';
+        const fill = document.createElement('div');
+        fill.className = i <= activeIndex ? 'h-full w-full bg-rose-400 rounded-full' : 'h-full w-0 bg-rose-400 rounded-full';
+        bar.appendChild(fill);
+        box.appendChild(bar);
+      }
+    }
+
+    function renderRecipientFrame(burst = false) {
+      const tpl = TEMPLATES[state.templateId] || TEMPLATES['velvet-rose'];
+      const slides = state.slides.length ? state.slides : [{ photoUrl: SAMPLE_PHOTOS[0].url, caption: CRUSH_PRESETS[0] }];
+      const idx = Math.min(state.recipientIdx, slides.length - 1);
+      const slide = slides[idx];
+
+      fillStoryBars('recipient-progress', slides.length, idx);
+      const counter = document.getElementById('recipient-counter');
+      if (counter) counter.textContent = `${idx + 1} / ${slides.length}`;
+
+      const img = document.getElementById('recipient-img');
+      const cap = document.getElementById('recipient-caption');
+      const kbClass = `kb-anim-${idx % 3}`;
+
+      if (img) {
+        img.className = `w-full h-full object-cover photo-crossfade ${kbClass}`;
+        void img.offsetWidth;
+        img.src = slide.photoUrl;
+      }
+      if (cap) {
+        cap.className = 'font-romantic-serif text-lg sm:text-xl font-semibold leading-snug drop-shadow caption-lift';
+        void cap.offsetWidth;
+        cap.textContent = slide.caption || '';
+      }
+
+      const closing = document.getElementById('recipient-closing-note');
+      if (closing) {
+        if (idx === slides.length - 1) {
+          closing.textContent = state.lang === 'my' ? tpl.closingMy : tpl.closingEn;
+          closing.classList.remove('hidden');
+        } else {
+          closing.classList.add('hidden');
+        }
+      }
+
+      if (burst) spawnSlideBurst(document.getElementById('recipient-stage'));
+    }
+
+    function startRecipientAutoSlideshow() {
+      if (recipientTimer) clearInterval(recipientTimer);
+      renderRecipientFrame(false);
+      if (state.slides.length <= 1) return;
+
+      recipientTimer = setInterval(() => {
+        state.recipientIdx = (state.recipientIdx + 1) % state.slides.length;
+        renderRecipientFrame(true);
+      }, state.slideDurationSec * 1000);
+    }
+
+    function stepRecipientSlide(delta) {
+      if (state.slides.length <= 1) return;
+      state.recipientIdx = (state.recipientIdx + delta + state.slides.length) % state.slides.length;
+      renderRecipientFrame(true);
+      startRecipientAutoSlideshow();
+    }
+
+    function renderPreviewFrame() {
+      const tpl = TEMPLATES[state.templateId] || TEMPLATES['velvet-rose'];
+      const slides = state.slides.length ? state.slides : [{ photoUrl: SAMPLE_PHOTOS[0].url, caption: CRUSH_PRESETS[0] }];
+      const idx = Math.min(state.previewIdx, slides.length - 1);
+      const slide = slides[idx];
+
+      const card = document.getElementById('preview-card');
+      const badge = document.getElementById('preview-badge');
+      if (card) card.className = `rounded-[2rem] p-4 space-y-3 border transition-all duration-500 relative overflow-hidden ${tpl.cardClass}`;
+      if (badge) {
+        badge.className = `text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${tpl.badgeClass}`;
+        badge.textContent = state.lang === 'my' ? tpl.badgeMy : tpl.badgeEn;
+      }
+
+      fillStoryBars('preview-progress', slides.length, idx);
+      const cnt = document.getElementById('preview-counter');
+      if (cnt) cnt.textContent = `${idx + 1} / ${slides.length}`;
+
+      const img = document.getElementById('preview-img');
+      const cap = document.getElementById('preview-caption');
+      const kbClass = `kb-anim-${idx % 3}`;
+      if (img) {
+        img.className = `w-full h-full object-cover photo-crossfade ${kbClass}`;
+        void img.offsetWidth;
+        img.src = slide.photoUrl;
+      }
+      if (cap) {
+        cap.className = 'font-romantic-serif text-sm font-semibold leading-snug caption-lift';
+        void cap.offsetWidth;
+        cap.textContent = slide.caption || '';
+      }
+    }
+
+    function startPreviewSlideshow() {
+      if (previewTimer) clearInterval(previewTimer);
+      renderPreviewFrame();
+      if (state.slides.length <= 1) return;
+      previewTimer = setInterval(() => {
+        if (state.isRecipientMode) return;
+        state.previewIdx = (state.previewIdx + 1) % state.slides.length;
+        renderPreviewFrame();
+      }, state.slideDurationSec * 1000);
+    }
+
+    function stepPreviewSlide(delta) {
+      state.previewIdx = (state.previewIdx + delta + state.slides.length) % Math.max(1, state.slides.length);
+      startPreviewSlideshow();
+    }
+
+    function restartPreviewSlideshow() {
+      state.previewIdx = 0;
+      startPreviewSlideshow();
+    }
+
+    /**
+     * =========================================================================
+     * 6. STUDIO RENDERING, QR EXPORT & MODE ROUTING
+     * =========================================================================
+     */
+    function showFeedbackMessage(msg) {
+      const box = document.getElementById('studio-feedback-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(showFeedbackMessage._t);
+      showFeedbackMessage._t = setTimeout(() => box.classList.add('hidden'), 3500);
+    }
+
+    function applyStudioLanguage() {
+      const t = UI_TEXT[state.lang];
+      const enBtn = document.getElementById('btn-lang-en');
+      const myBtn = document.getElementById('btn-lang-my');
+      if (enBtn && myBtn) {
+        if (state.lang === 'en') {
+          enBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 text-white';
+          myBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:text-rose-600';
+        } else {
+          myBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 text-white';
+          enBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:text-rose-600';
+        }
+      }
+
+      const map = [
+        ['ui-title', t.title],
+        ['ui-subtitle', t.subtitle],
+        ['ui-sec1', t.sec1],
+        ['ui-sec2', t.sec2],
+        ['ui-btn-add-photos', t.btnAddPhotos],
+        ['btn-add-slide', t.btnAddSlide],
+        ['ui-lbl-slide-sec', t.lblSlideSec],
+        ['ui-lbl-caption', t.lblCaption],
+        ['ui-lbl-samples', t.lblSamples],
+        ['ui-lbl-photo-url', t.lblPhotoUrl],
+        ['ui-sec3', t.sec3],
+        ['ui-btn-upload-audio', t.btnUploadAudio],
+        ['ui-lbl-trim-start', t.lblTrimStart],
+        ['ui-lbl-trim-end', t.lblTrimEnd],
+        ['ui-lbl-loop', t.lblLoop],
+        ['ui-lbl-fade', t.lblFade],
+        ['ui-btn-preview-cut', t.btnPreviewCut],
+        ['ui-btn-stop-cut', t.btnStopCut],
+        ['ui-lbl-audio-url', t.lblAudioUrl],
+        ['ui-sec4', t.sec4],
+        ['ui-lbl-base-url', t.lblBaseUrl],
+        ['ui-qr-hint', t.qrHint],
+        ['ui-btn-dl-qr', t.btnDlQr],
+        ['ui-btn-copy-url', t.btnCopyUrl],
+        ['ui-btn-test-view', t.btnTestView],
+        ['ui-preview-heading', t.previewHeading],
+        ['ui-btn-restart', t.btnRestart]
+      ];
+      for (const [id, text] of map) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      }
+    }
+
+    function renderStudioControls() {
+      const t = UI_TEXT[state.lang];
+
+      // 1. Templates
+      const tplList = document.getElementById('studio-template-list');
+      if (tplList) {
+        tplList.innerHTML = '';
+        Object.values(TEMPLATES).forEach(tpl => {
+          const active = tpl.id === state.templateId;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `p-3.5 rounded-2xl border text-left transition-all ${
+            active ? 'border-rose-600 bg-rose-50 ring-2 ring-rose-500/20 text-rose-950' : 'border-rose-100 bg-white hover:bg-rose-50/40 text-slate-700'
+          }`;
+          b.onclick = () => {
+            state.templateId = tpl.id;
+            renderAll();
+          };
+          b.innerHTML = `
+            <p class="text-xs font-bold">${state.lang === 'my' ? tpl.nameMy : tpl.nameEn}</p>
+            <p class="text-[11px] opacity-75 mt-0.5">${state.lang === 'my' ? tpl.badgeMy : tpl.badgeEn}</p>
+          `;
+          tplList.appendChild(b);
+        });
+      }
+
+      // 2. Active photo editor
+      const idx = Math.min(state.activePhotoIdx, state.slides.length - 1);
+      state.activePhotoIdx = Math.max(0, idx);
+      const curSlide = state.slides[state.activePhotoIdx];
+
+      const activeLbl = document.getElementById('ui-active-photo-label');
+      if (activeLbl) activeLbl.textContent = t.activePhoto(state.activePhotoIdx + 1, state.slides.length);
+
+      const secInp = document.getElementById('input-slide-seconds');
+      if (secInp) secInp.value = String(state.slideDurationSec);
+
+      const capInp = document.getElementById('input-caption');
+      if (capInp && capInp.value !== curSlide.caption) capInp.value = curSlide.caption || '';
+
+      const urlInp = document.getElementById('input-photo-url');
+      if (urlInp && document.activeElement !== urlInp) urlInp.value = /^https?:\/\//i.test(curSlide.photoUrl) ? curSlide.photoUrl : '';
+
+      const emojiRow = document.getElementById('studio-emoji-row');
+      if (emojiRow) {
+        emojiRow.innerHTML = '';
+        QUICK_EMOJIS.forEach(em => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = em;
+          btn.className = 'w-8 h-8 rounded-xl bg-white hover:bg-rose-100 border border-rose-200/75 text-sm flex items-center justify-center';
+          btn.onclick = () => {
+            if ((curSlide.caption || '').length + em.length <= 110) {
+              curSlide.caption = (curSlide.caption || '') + em;
+              renderAll();
+            }
+          };
+          emojiRow.appendChild(btn);
+        });
+      }
+
+      const presetRow = document.getElementById('studio-preset-lines');
+      if (presetRow) {
+        presetRow.innerHTML = '';
+        CRUSH_PRESETS.forEach(line => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = line;
+          btn.className = 'text-[11px] px-2.5 py-1 rounded-xl bg-white hover:bg-rose-100 text-slate-700 hover:text-rose-800 border border-rose-200/75 text-left';
+          btn.onclick = () => {
+            curSlide.caption = line;
+            renderAll();
+          };
+          presetRow.appendChild(btn);
+        });
+      }
+
+      const sampleGrid = document.getElementById('studio-sample-grid');
+      if (sampleGrid) {
+        sampleGrid.innerHTML = '';
+        SAMPLE_PHOTOS.forEach(sp => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'rounded-xl overflow-hidden border border-rose-200 hover:border-rose-500 transition-all';
+          b.onclick = () => {
+            curSlide.sampleId = sp.id;
+            curSlide.photoUrl = sp.url;
+            renderAll();
+          };
+          b.innerHTML = `<img src="${sp.url}" alt="${sp.labelEn}" class="w-full h-11 object-cover" />`;
+          sampleGrid.appendChild(b);
+        });
+      }
+
+      // Filmstrip (up to 10 photos)
+      const filmstrip = document.getElementById('studio-filmstrip');
+      if (filmstrip) {
+        filmstrip.innerHTML = '';
+        state.slides.forEach((sl, i) => {
+          const selected = i === state.activePhotoIdx;
+          const tile = document.createElement('div');
+          tile.className = `relative rounded-2xl overflow-hidden border-2 cursor-pointer aspect-square ${
+            selected ? 'border-rose-600 ring-2 ring-rose-500/20' : 'border-rose-100 hover:border-rose-300'
+          }`;
+          tile.onclick = () => {
+            state.activePhotoIdx = i;
+            state.previewIdx = i;
+            renderAll();
+          };
+
+          const im = document.createElement('img');
+          im.src = sl.photoUrl;
+          im.alt = `Photo ${i + 1}`;
+          im.onerror = function () {
+            this.onerror = null;
+            this.src = SAMPLE_PHOTOS[i % SAMPLE_PHOTOS.length].url;
+          };
+          im.className = 'w-full h-full object-cover';
+          tile.appendChild(im);
+
+          const tag = document.createElement('span');
+          tag.className = 'absolute bottom-1 left-1 px-1.5 py-0.5 rounded-md bg-black/65 text-white text-[10px] font-bold';
+          tag.textContent = `#${i + 1}`;
+          tile.appendChild(tag);
+
+          if (state.slides.length > 1) {
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.textContent = '✕';
+            del.className = 'absolute top-1 right-1 w-5 h-5 rounded-full bg-black/65 text-white text-[10px] font-bold flex items-center justify-center hover:bg-rose-600';
+            del.onclick = (ev) => {
+              ev.stopPropagation();
+              state.slides.splice(i, 1);
+              if (state.activePhotoIdx >= state.slides.length) state.activePhotoIdx = state.slides.length - 1;
+              if (state.previewIdx >= state.slides.length) state.previewIdx = 0;
+              renderAll();
+            };
+            tile.appendChild(del);
+          }
+
+          filmstrip.appendChild(tile);
+        });
+      }
+
+      // 3. Built-in melodies
+      const melodyList = document.getElementById('studio-melody-list');
+      if (melodyList) {
+        melodyList.innerHTML = '';
+        BUILTIN_MELODIES.forEach(mel => {
+          const active = !state.uploadedAudioDataUrl && !state.customAudioUrl && mel.id === state.melodyId;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `p-3 rounded-2xl border text-left transition-all ${
+            active ? 'border-rose-600 bg-rose-50 text-rose-950' : 'border-rose-100 bg-white hover:bg-rose-50/40'
+          }`;
+          b.onclick = () => {
+            state.uploadedAudioDataUrl = '';
+            state.customAudioUrl = '';
+            state.hostedAudioUrl = '';
+            const auInp = document.getElementById('input-audio-url');
+            if (auInp) auInp.value = '';
+            state.melodyId = mel.id;
+            state.audioDurationSec = mel.totalSec;
+            state.trimStartSec = 0;
+            state.trimEndSec = Math.min(18, mel.totalSec);
+            renderAll();
+          };
+          b.innerHTML = `
+            <p class="text-xs font-bold truncate">${state.lang === 'my' ? mel.nameMy : mel.nameEn}</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">${mel.bpm} BPM · ${mel.totalSec}s</p>
+          `;
+          melodyList.appendChild(b);
+        });
+      }
+
+      renderTrimmerUi();
+      refreshShareAndQr();
+    }
+
+    function refreshShareAndQr() {
+      const shareUrl = buildRecipientUrlAndPersist();
+      const linkPreview = document.getElementById('studio-share-link-preview');
+      const testAnchor = document.getElementById('studio-test-recipient-link');
+      const qrBox = document.getElementById('studio-qr-matrix');
+
+      if (linkPreview) linkPreview.textContent = shareUrl;
+      if (testAnchor) testAnchor.href = shareUrl;
+      if (qrBox) {
+        const svg = QrMatrixEngine.buildQrSvg(shareUrl);
+        qrBox.innerHTML = svg || '<p class="text-xs text-rose-600 text-center px-2">Link too long for a QR code. Use fewer / shorter captions.</p>';
+      }
+    }
+
+    function renderAll() {
+      applyTemplateVisuals();
+      const recEl = document.getElementById('pure-recipient-view');
+      const stuEl = document.getElementById('studio-manager-view');
+
+      if (state.isRecipientMode) {
+        if (stuEl) stuEl.classList.add('hidden');
+        if (recEl) recEl.classList.remove('hidden');
+
+        const tpl = TEMPLATES[state.templateId] || TEMPLATES['velvet-rose'];
+        const card = document.getElementById('recipient-card');
+        const badge = document.getElementById('recipient-badge');
+        const stage = document.getElementById('recipient-stage');
+
+        if (card) card.className = `w-full max-w-md rounded-[2.25rem] p-5 sm:p-7 backdrop-blur-xl border transition-all duration-500 space-y-4 relative overflow-hidden ${tpl.cardClass}`;
+        if (badge) {
+          badge.className = `text-[11px] font-semibold tracking-wider uppercase px-3 py-1 rounded-full ${tpl.badgeClass}`;
+          badge.textContent = state.lang === 'my' ? tpl.badgeMy : tpl.badgeEn;
+        }
+        if (stage) {
+          stage.className = `relative rounded-3xl overflow-hidden aspect-[4/3] border shadow-xl select-none cursor-pointer ${tpl.stageBorderClass}`;
+        }
+
+        startRecipientAutoSlideshow();
+        return;
+      }
+
+      if (recEl) recEl.classList.add('hidden');
+      if (stuEl) stuEl.classList.remove('hidden');
+
+      renderStudioControls();
+      startPreviewSlideshow();
+    }
+
+    function setLanguage(lang) {
+      if (!UI_TEXT[lang]) return;
+      state.lang = lang;
+      applyStudioLanguage();
+      renderAll();
+    }
+
+    function updateSlideDuration(val) {
+      const num = Number(val);
+      if (!Number.isNaN(num) && num >= 1.5 && num <= 15) {
+        state.slideDurationSec = num;
+        renderAll();
+      }
+    }
+
+    function addSlideSlot() {
+      if (state.slides.length >= 10) {
+        showFeedbackMessage(UI_TEXT[state.lang].toastMaxPhotos);
+        return;
+      }
+      const sp = SAMPLE_PHOTOS[state.slides.length % SAMPLE_PHOTOS.length];
+      state.slides.push({
+        sampleId: sp.id,
+        photoUrl: sp.url,
+        caption: CRUSH_PRESETS[state.slides.length % CRUSH_PRESETS.length]
+      });
+      state.activePhotoIdx = state.slides.length - 1;
+      state.previewIdx = state.activePhotoIdx;
+      renderAll();
+    }
+
+    function downloadQrPng() {
+      const qrBox = document.getElementById('studio-qr-matrix');
+      const svgNode = qrBox ? qrBox.querySelector('svg') : null;
+      if (!svgNode) return;
+
+      const svgText = new XMLSerializer().serializeToString(svgNode);
+      const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 680;
+        canvas.height = 680;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = 'crush-card-qr.png';
+        a.click();
+        showFeedbackMessage(UI_TEXT[state.lang].toastQrSaved);
+      };
+      img.src = dataUrl;
+    }
+
+    function copyShareLink() {
+      const link = buildRecipientUrlAndPersist();
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(link).then(
+          () => showFeedbackMessage(UI_TEXT[state.lang].toastCopied),
+          () => legacyCopy(link)
+        );
+        return;
+      }
+      legacyCopy(link);
+    }
+
+    function legacyCopy(link) {
+      const ta = document.createElement('textarea');
+      ta.value = link;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'absolute';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showFeedbackMessage(UI_TEXT[state.lang].toastCopied);
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 7. BOOTSTRAP & EVENT WIRING
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', async () => {
+      await resolveInitialRouting();
+      applyStudioLanguage();
+      ghInitPanel();
+
+      const baseInp = document.getElementById('input-base-url');
+      if (baseInp) {
+        baseInp.value = getBasePageUrl();
+        baseInp.addEventListener('input', (e) => {
+          state.customBaseUrl = e.target.value.trim();
+          refreshShareAndQr();
+        });
+      }
+
+      renderAll();
+
+      if (state.isRecipientMode) {
+        startTrimmedAudioPlayback(true);
+        armFirstTouchAutoplayUnlock();
+
+        const stage = document.getElementById('recipient-stage');
+        if (stage) {
+          let touchStartX = 0;
+          stage.addEventListener('touchstart', (e) => {
+            if (e.touches && e.touches[0]) touchStartX = e.touches[0].clientX;
+          }, { passive: true });
+          stage.addEventListener('touchend', (e) => {
+            if (!e.changedTouches || !e.changedTouches[0]) return;
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            if (Math.abs(dx) > 36) stepRecipientSlide(dx < 0 ? 1 : -1);
+          }, { passive: true });
+          stage.addEventListener('click', (e) => {
+            const rect = stage.getBoundingClientRect();
+            const relX = e.clientX - rect.left;
+            stepRecipientSlide(relX < rect.width * 0.35 ? -1 : 1);
+          });
+        }
+      }
+
+      // Caption typing
+      const capInp = document.getElementById('input-caption');
+      if (capInp) {
+        capInp.addEventListener('input', (e) => {
+          const sl = state.slides[state.activePhotoIdx];
+          if (sl) {
+            sl.caption = e.target.value;
+            renderPreviewFrame();
+            refreshShareAndQr();
+          }
+        });
+      }
+
+      // Direct image URL
+      const photoUrlInp = document.getElementById('input-photo-url');
+      if (photoUrlInp) {
+        photoUrlInp.addEventListener('input', (e) => {
+          const val = resolveAssetUrl(e.target.value);
+          const sl = state.slides[state.activePhotoIdx];
+          if (sl && val) {
+            sl.sampleId = '';
+            sl.hosted = '';
+            sl.photoUrl = val;
+            renderPreviewFrame();
+            refreshShareAndQr();
+          }
+        });
+      }
+
+      // Multi-photo upload (up to 10 sharp photos)
+      const photoFileInp = document.getElementById('input-photo-files');
+      if (photoFileInp) {
+        photoFileInp.addEventListener('change', (e) => {
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
+          const remaining = Math.max(0, 10 - state.slides.length);
+          if (remaining === 0) {
+            showFeedbackMessage(UI_TEXT[state.lang].toastMaxPhotos);
+            e.target.value = '';
+            return;
+          }
+
+          const batch = files.slice(0, remaining);
+          let processed = 0;
+          let replaceFirstSlot = state.slides.length === 1 && state.slides[0].sampleId && !state.slides[0].userUploaded;
+
+          batch.forEach((file, idx) => {
+            processSharpPhotoFile(file, (sharpDataUrl) => {
+              const targetSlide = {
+                sampleId: '',
+                photoUrl: sharpDataUrl,
+                caption: CRUSH_PRESETS[(state.slides.length + idx) % CRUSH_PRESETS.length],
+                userUploaded: true
+              };
+
+              const ghOn = !!ghCfg();
+              if (ghOn) {
+                ghSetStatus(ghT('Uploading photo to GitHub…', 'ပုံကို GitHub ဆီ တင်နေပါတယ်…'), '');
+                ghUploadDataUrl('img', 'jpg', sharpDataUrl).then(url => {
+                  targetSlide.hosted = url;
+                  refreshShareAndQr();
+                  ghSetStatus(ghT('Photo uploaded ✅ (may take ~1 min to appear online)', 'ပုံတင်ပြီးပါပြီ ✅ (အွန်လိုင်းမှာ ပေါ်ဖို့ ~၁ မိနစ် ကြာနိုင်ပါတယ်)'), 'ok');
+                }).catch(err => {
+                  ghSetStatus(ghT('Upload failed: ', 'တင်မရပါ: ') + ((err && err.message) || err), 'err');
+                });
+              }
+
+              if (replaceFirstSlot && idx === 0) {
+                state.slides[0] = targetSlide;
+                state.activePhotoIdx = 0;
+              } else {
+                state.slides.push(targetSlide);
+                state.activePhotoIdx = state.slides.length - 1;
+              }
+
+              processed += 1;
+              if (processed === batch.length) {
+                state.previewIdx = state.activePhotoIdx;
+                renderAll();
+                if (files.length > remaining) showFeedbackMessage(UI_TEXT[state.lang].toastMaxPhotos);
+                else if (!ghCfg()) showFeedbackMessage(UI_TEXT[state.lang].toastLocalPhotos);
+              }
+            });
+          });
+
+          e.target.value = '';
+        });
+      }
+
+      // Uploaded audio file for trimming
+      const audioFileInp = document.getElementById('input-audio-file');
+      if (audioFileInp) {
+        audioFileInp.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            state.uploadedAudioDataUrl = ev.target.result;
+            state.customAudioUrl = '';
+            state.hostedAudioUrl = '';
+            if (ghCfg()) {
+              const ext = ((file.name || '').split('.').pop() || 'mp3');
+              ghSetStatus(ghT('Uploading song to GitHub…', 'သီချင်းကို GitHub ဆီ တင်နေပါတယ်…'), '');
+              ghUploadDataUrl('audio', ext, ev.target.result).then(url => {
+                if (state.uploadedAudioDataUrl !== ev.target.result) return; // user picked something else meanwhile
+                state.hostedAudioUrl = url;
+                refreshShareAndQr();
+                ghSetStatus(ghT('Song uploaded ✅ (may take ~1 min to play online)', 'သီချင်းတင်ပြီးပါပြီ ✅ (အွန်လိုင်းမှာ မြည်ဖို့ ~၁ မိနစ် ကြာနိုင်ပါတယ်)'), 'ok');
+              }).catch(err => {
+                ghSetStatus(ghT('Upload failed: ', 'တင်မရပါ: ') + ((err && err.message) || err), 'err');
+              });
+            }
+            const probe = new Audio(state.uploadedAudioDataUrl);
+            probe.addEventListener('loadedmetadata', () => {
+              if (Number.isFinite(probe.duration) && probe.duration > 1) {
+                state.audioDurationSec = Math.round(probe.duration * 10) / 10;
+                state.trimStartSec = 0;
+                state.trimEndSec = Math.min(state.audioDurationSec, Math.max(5, state.trimEndSec));
+              }
+              renderAll();
+            }, { once: true });
+            renderAll();
+            if (!ghCfg()) showFeedbackMessage(UI_TEXT[state.lang].toastLocalAudio);
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // Direct shareable audio URL
+      const audioUrlInp = document.getElementById('input-audio-url');
+      if (audioUrlInp) {
+        audioUrlInp.addEventListener('input', (e) => {
+          state.customAudioUrl = resolveAssetUrl(e.target.value);
+          state.hostedAudioUrl = '';
+          state.uploadedAudioDataUrl = '';
+          refreshShareAndQr();
+          clearTimeout(audioUrlInp._probeT);
+          audioUrlInp._probeT = setTimeout(() => {
+            if (!state.customAudioUrl) return;
+            const probe = new Audio();
+            probe.preload = 'metadata';
+            probe.addEventListener('loadedmetadata', () => {
+              if (Number.isFinite(probe.duration) && probe.duration > 1) {
+                state.audioDurationSec = Math.round(probe.duration * 10) / 10;
+                state.trimStartSec = 0;
+                state.trimEndSec = Math.min(state.audioDurationSec, Math.max(5, state.trimEndSec));
+                renderAll();
+              }
+            }, { once: true });
+            probe.addEventListener('error', () => showFeedbackMessage(UI_TEXT[state.lang].toastAudioUrlBad), { once: true });
+            probe.src = state.customAudioUrl;
+          }, 700);
+        });
+      }
+
+      window.addEventListener('resize', () => {
+        if (state.templateId === 'starlit-dream') {
+          startShootingStarCanvas();
+        }
+      });
+
+      window.addEventListener('hashchange', async () => {
+        await resolveInitialRouting();
+        applyStudioLanguage();
+        renderAll();
+        if (state.isRecipientMode) {
+          startTrimmedAudioPlayback(true);
+          armFirstTouchAutoplayUnlock();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
